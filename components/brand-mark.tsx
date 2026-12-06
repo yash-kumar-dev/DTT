@@ -1,0 +1,1 @@
+export function BrandMark({size=38}:{size?:number}){return <span aria-hidden="true" style={{width:size,height:size,flex:'0 0 auto',display:'grid',placeItems:'center',fontSize:size*.86,lineHeight:1}}>📓</span>}
