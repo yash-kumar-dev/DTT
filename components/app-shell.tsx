@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { BookOpen, CalendarDays, CheckSquare, Compass, LogOut, Settings, Timer, UserRound, Users, Brain } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
+import { getFirebaseAuth, getFirebaseDb, isFirebaseConfigured } from '@/lib/firebase/client';
+import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { BrandMark } from '@/components/brand-mark';
 
@@ -13,36 +15,26 @@ type WorkspaceProfile = { name: string; college: string; branch: string; semeste
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const router = useRouter();
   const [profile, setProfile] = useState<WorkspaceProfile>({ name: 'Student', college: '', branch: '', semester: 0 });
 
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
-    let active = true;
-    async function loadProfile() {
+    if (!isFirebaseConfigured()) return;
+    return onAuthStateChanged(getFirebaseAuth(), async user => {
+      if (!user) { setProfile({ name: 'Student', college: '', branch: '', semester: 0 }); return; }
       try {
-        const client = createClient();
-        const { data: { user } } = await client.auth.getUser();
-        if (!user) return;
-        const { data } = await client.from('profiles').select('full_name,college,branch,semester').eq('id', user.id).maybeSingle();
-        if (active) setProfile({
-          name: data?.full_name || user.user_metadata.full_name || user.email?.split('@')[0] || 'Student',
-          college: data?.college || '',
-          branch: data?.branch || '',
-          semester: data?.semester || 0,
-        });
+        const snapshot = await getDoc(doc(getFirebaseDb(), 'users', user.uid, 'profile', 'main'));
+        const data = snapshot.data();
+        setProfile({ name: data?.full_name || user.displayName || user.email?.split('@')[0] || 'Student', college: data?.college || '', branch: data?.branch || '', semester: data?.semester || 0 });
       } catch { /* Keep the neutral workspace label if profile details are unavailable. */ }
-    }
-    void loadProfile();
-    return () => { active = false; };
+    });
   }, []);
 
   async function signOut() {
     try {
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) await createClient().auth.signOut();
+      if (isFirebaseConfigured()) await firebaseSignOut(getFirebaseAuth());
+      await fetch('/api/auth/session', { method: 'DELETE' });
     } finally {
-      router.push('/');
-      router.refresh();
+      location.assign('/');
     }
   }
 

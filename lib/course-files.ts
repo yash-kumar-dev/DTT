@@ -7,6 +7,13 @@ export type CourseFileRecord = {
   created_at: string;
 };
 
+export async function getCloudCourseStorageStatus(): Promise<boolean> {
+  const response = await fetch('/api/course-files?status=1', { cache:'no-store' });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Could not check course storage.');
+  return data.storageAvailable === true;
+}
+
 export async function listCloudCourseFiles(courseCode: string): Promise<CourseFileRecord[]> {
   const response = await fetch(`/api/course-files?course=${encodeURIComponent(courseCode)}`);
   const data = await response.json();

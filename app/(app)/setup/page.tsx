@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
 import { Card, Heading } from '@/components/ui';
-import { createClient } from '@/lib/supabase/client';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
+import { addDoc, collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 
 const courses = [['MA101','Engineering Mathematics'],['PH102','Applied Physics'],['EC103','BEEE'],['CS104','CTPS'],['HS105','EVS']];
 const blocks = [
@@ -20,22 +21,21 @@ export default function Setup() {
     setBusy(true);
     try {
       localStorage.setItem('studybuddy-blueprint', JSON.stringify({ selected, peak, hours, pomodoro:true, protectSaturday:true }));
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
-        const sb = createClient();
-        const { data: { user } } = await sb.auth.getUser();
-        if (user) {
-          const { data: currentProfile, error: readProfileError } = await sb.from('profiles').select('full_name,college,branch,semester').eq('id',user.id).maybeSingle();
-          if (readProfileError) throw readProfileError;
-          const { error: profileError } = await sb.from('profiles').upsert({ id:user.id, full_name:currentProfile?.full_name||user.user_metadata.full_name||'', college:currentProfile?.college||user.user_metadata.college||'', branch:currentProfile?.branch||user.user_metadata.branch||'', semester:currentProfile?.semester||1, peak_window:peak, daily_capacity_hrs:hours, pomodoro_enabled:true, protect_saturday:true });
-          if (profileError) throw profileError;
-          const rows = courses.filter(([code]) => selected.includes(code)).map(([code,name],i) => ({ user_id:user.id, code, name, credits:i===4?2:4, load_label:['Heavy Load','Numericals','Lab + Theory','Coding Labs','Readings'][i], color_hex:['#673AB7','#536DFE','#40C4C8','#F4A642','#E87598'][i] }));
-          if (rows.length) { const {error} = await sb.from('courses').upsert(rows,{onConflict:'user_id,code'}); if (error) throw error; }
-          const {data: existingBlocks} = await sb.from('schedule_blocks').select('id').limit(1);
-          if (!existingBlocks?.length) { const {error} = await sb.from('schedule_blocks').insert(blocks.map(b=>({...b,user_id:user.id,day_of_week:4}))); if (error) throw error; }
-          const {data: existingTasks} = await sb.from('tasks').select('id').limit(1);
-          if (!existingTasks?.length) { const {error} = await sb.from('tasks').insert([{user_id:user.id,title:'Engineering Math: Eigenvalues P-Set',course_name:'Engineering Mathematics',category:'Academic',urgency:'high',est_hours:2},{user_id:user.id,title:'CTPS Lab 5: Min-Heap implementation',course_name:'CTPS',category:'Labs',urgency:'normal',est_hours:1.5}]); if (error) throw error; }
-        }
-      }
+      const user = getFirebaseAuth().currentUser;
+      if (!user) throw new Error('Your Firebase session has expired. Sign in again.');
+      const db = getFirebaseDb();
+      const profileRef = doc(db, 'users', user.uid, 'profile', 'main');
+      const profileSnapshot = await getDoc(profileRef);
+      const currentProfile = profileSnapshot.data() || {};
+      await setDoc(profileRef, { full_name:currentProfile.full_name||user.displayName||'', email:user.email||'', college:currentProfile.college||'', branch:currentProfile.branch||'', semester:currentProfile.semester||1, peak_window:peak, daily_capacity_hrs:hours, pomodoro_enabled:true, protect_saturday:true, updated_at:new Date().toISOString() }, { merge:true });
+      const courseWrites = courses.filter(([code]) => selected.includes(code)).map(([code,name],i) => setDoc(doc(db,'users',user.uid,'courses',code), { code, name, credits:i===4?2:4, load_label:['Heavy Load','Numericals','Lab + Theory','Coding Labs','Readings'][i], color_hex:['#673AB7','#536DFE','#40C4C8','#F4A642','#E87598'][i], created_at:new Date().toISOString() }, { merge:true }));
+      await Promise.all(courseWrites);
+      const blocksRef = collection(db,'users',user.uid,'scheduleBlocks');
+      const existingBlocks = await getDocs(query(blocksRef, where('template','==','starter')));
+      if (existingBlocks.empty) await Promise.all(blocks.map(b=>addDoc(blocksRef,{...b,day_of_week:4,template:'starter',completed:false,created_at:new Date().toISOString()})));
+      const tasksRef = collection(db,'users',user.uid,'tasks');
+      const existingTasks = await getDocs(query(tasksRef, where('template','==','starter')));
+      if (existingTasks.empty) await Promise.all([{title:'Engineering Math: Eigenvalues P-Set',course_name:'Engineering Mathematics',category:'Academic',urgency:'high',est_hours:2},{title:'CTPS Lab 5: Min-Heap implementation',course_name:'CTPS',category:'Labs',urgency:'normal',est_hours:1.5}].map(task=>addDoc(tasksRef,{...task,template:'starter',completed:false,created_at:new Date().toISOString()})));
       router.push('/schedule');
     } catch (e) { alert(e instanceof Error ? e.message : 'Could not save your blueprint.'); }
     finally { setBusy(false); }

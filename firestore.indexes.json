@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "courseFiles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "course_code", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "courseFiles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "course_code", "order": "ASCENDING" },
+        { "fieldPath": "file_name_lowercase", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

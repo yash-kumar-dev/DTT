@@ -1,37 +1,53 @@
 # StudyBuddy
 
-StudyBuddy is a Next.js student workspace with email/password and email-code accounts, private course files, and an optional AI study tutor.
+StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud Firestore, Cloud Storage, and an optional Gemini study tutor.
 
-## Requirements
+## Firebase project setup
 
-- Node.js 20 or newer
-- A Supabase project
-- Optional: a Gemini API key for generated tutor answers
-
-## Supabase setup
-
-1. Create a Supabase project and copy its project URL and publishable anon key (also called the anon key) into `.env.local`:
+1. In the [Firebase Console](https://console.firebase.google.com/), create a Firebase project and register a **Web app**. Copy its web configuration values into `.env.local`:
 
    ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-   NEXT_PUBLIC_EMAIL_CODE_ENABLED=false
+   NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_FIREBASE_WEB_API_KEY
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=YOUR_PROJECT.firebaseapp.com
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=YOUR_PROJECT_ID
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_PROJECT.firebasestorage.app
+   NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_WEB_APP_ID
+   FIREBASE_SERVICE_ACCOUNT_JSON_BASE64=
    GEMINI_API_KEY=
    ```
 
-   `GEMINI_API_KEY` is optional and must stay server-side. Never use a service-role key in this app or expose a secret through a `NEXT_PUBLIC_` variable.
+   `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` and `GEMINI_API_KEY` are server secrets. Never prefix them with `NEXT_PUBLIC_` or commit them. Store the base64-encoded service-account JSON as a protected Vercel environment variable and in `.env.local` for local development.
 
-2. Apply [`supabase/migrations/20261207000000_studybuddy_initial.sql`](supabase/migrations/20261207000000_studybuddy_initial.sql) using the Supabase SQL Editor, or apply it through the Supabase CLI with `supabase db push` after linking the project. [`supabase/schema.sql`](supabase/schema.sql) contains the same idempotent setup for manual SQL Editor use. The SQL creates the profile/course/workspace tables, ownership RLS, the private `course-files` bucket, file metadata, and object access policies. Reapply the migration after backing up your project if you already have tables with these names. The case-insensitive duplicate file-name index requires existing duplicate names in a course to be resolved first.
+2. In **Authentication → Sign-in method**, enable **Email/Password** and **Google**. Add `localhost` and the Vercel production domain (for example, `studybuddy-btech-mvp.vercel.app`) under **Authorized domains**. New email/password accounts must verify their email before they can enter the workspace. Google accounts are verified by Google.
 
-3. In Supabase Authentication → URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URL allowlist. For production, set the deployed site URL and add `https://YOUR_DOMAIN/auth/callback` as well.
+3. Create a Cloud Firestore database and a Cloud Storage bucket for the project. New default buckets use the `PROJECT_ID.firebasestorage.app` name. Firebase now requires the **Blaze pay-as-you-go plan** to provision Cloud Storage. Google lists no-cost usage in select US regions, but storage/egress outside those tiers can incur charges; review the [current Firebase Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) and [location details](https://firebase.google.com/docs/storage/locations) before enabling billing. Choose locations carefully because they cannot be changed after provisioning.
 
-4. In Authentication → Providers, enable Email. Password sign-up/sign-in is the default. Email-code sign-in is hidden unless `NEXT_PUBLIC_EMAIL_CODE_ENABLED=true`; turn it on only after SMTP delivery is configured and verified. If email confirmation is enabled, configure SMTP and confirm new accounts from email; for immediate account creation during a demo, you can disable **Confirm email** in Supabase Auth settings. Existing code-only users can set a password from Profile & settings after they can sign in. Supabase's built-in sender is for testing only and has strict recipient and rate limits. Check Auth email logs and your mail provider's delivery logs when debugging missing messages.
+   If Cloud Storage is not provisioned, the Courses page has a clearly labeled browser-only fallback using IndexedDB. Those files stay in that browser and do not sync across devices. They are not uploaded to Firebase until Cloud Storage is configured.
 
-5. To use **Continue with Google**, create a Google OAuth client in Google Cloud Console. Add your Supabase project's callback URL (`https://YOUR_PROJECT.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google, then enter the Google client ID and secret under Supabase Authentication → Providers → Google and enable the provider. Add both local and production app callback URLs to the Supabase redirect URL allowlist above. The app's Google button starts Supabase OAuth and returns through `/auth/callback`; Google credentials stay in Supabase and do not belong in this repository.
+4. Create a dedicated Google Cloud service account for the server-side Admin SDK. Grant only the Firebase Authentication, Firestore, and Storage permissions the app requires. Store its base64-encoded JSON key as `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` in `.env.local` and Vercel. Do not paste this key into chat or commit it.
 
-The `course-files` bucket is private. Its 4 MB limit and supported MIME types are set in SQL. Storage paths start with the authenticated user UUID, and database and Storage RLS policies restrict file records and objects to their owner. Uploaded file contents are never public. The tutor currently reads only TXT, Markdown, CSV, and JSON uploads; other supported files remain available for private preview/download in Courses.
+5. Install the Firebase CLI and sign in with your Google account, then deploy the rules and indexes from this repository:
 
-The public `/demo` page is a read-only sample profile and workspace for **Yash Kumar** (Wosen University, B.Tech ECE, Year 1, Semester 1). It is not a shared login or a saved user account. Each real student's course data and files remain private to their own Supabase account.
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   firebase use --add
+   firebase deploy --only firestore:rules,firestore:indexes,storage
+   ```
+
+   Select the project created above when prompted. `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and `storage.rules` define the project configuration. The Firestore rules scope each user's profile, courses, schedule, and tasks to their Firebase UID. Course-file metadata is server-managed; file bytes live in a user-owned Storage path with size and MIME restrictions.
+
+## Authentication and email
+
+Firebase Authentication handles Google sign-in, email/password, email verification, and password reset. The previous six-digit Supabase email-code flow is removed. Firebase sends verification and reset links using its own templates; edit them under **Authentication → Templates**. Firebase's current Spark quota lists up to 1,000 address-verification messages per day and 150 password-reset messages per day. [Firebase Authentication limits](https://firebase.google.com/docs/auth/limits)
+
+Sign-in establishes a five-day, HTTP-only, same-site Firebase session cookie. The Next.js Proxy verifies it for workspace routes, and server APIs verify it before accessing a user's Firestore data or private course files.
+
+## Data migration
+
+The current Supabase project was inspected before this migration: it contains one profile row and zero course, task, schedule-block, saved-opportunity, or course-file rows. Existing course-file bytes do not need to be copied. Profile data is associated with a Supabase user ID, which differs from a Firebase UID; re-enter the profile after the first Firebase login unless a verified account mapping is completed.
+
+The old Supabase project and schema have not been deleted. Keep them until the Firebase project is configured and the live app is verified, then decide whether to remove the old project separately.
 
 ## Run locally
 
@@ -40,23 +56,27 @@ npm install
 npm run dev
 ```
 
-Set `GEMINI_API_KEY` in `.env.local` to enable generated answers. Without it, the rest of the app continues to work and the tutor explains that it is offline. AI provider credentials are read only by the server API route.
+Copy `.env.example` to `.env.local` for a local emulator-only setup, then run `firebase emulators:start` and `npm run dev`. The example uses the demo project ID and local Auth, Firestore, and Storage emulators; it does not need a service-account key. Without either emulator settings or a real Firebase project configuration, the landing page and demo preview remain available while protected routes return to sign-in.
 
-## Checks and deployment
+Set `GEMINI_API_KEY` to enable generated tutor answers. The API route verifies the Firebase session, loads only the selected file from that user's private Firestore/Storage path, extracts relevant text, and sends those excerpts with the question. Tutor requests are capped per user and per server process. Without the key, the app explains that AI tutoring is offline.
+
+## Vercel deployment
+
+In Vercel, add these environment variables for **Production** (and Preview if desired):
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` (secret)
+- `GEMINI_API_KEY` (optional secret)
+
+Add the Vercel domain to Firebase Authentication's Authorized domains. Redeploy after saving the Firebase project configuration. For GitHub-connected deployments, pushing to `main` triggers the linked Vercel deployment.
+
+## Checks
 
 ```bash
 npm run lint
 npm run build
 ```
-
-Deploy as a standard Next.js app (for example, to Vercel). Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the hosting environment. Set `GEMINI_API_KEY` only if the tutor should be enabled. For Vercel, add these under the Production environment and redeploy after changing them. Apply the Supabase schema before deployment, add the production callback URL to Supabase Auth redirects, and configure production SMTP. No service-role key is required by the app.
-
-If Vercel reports `TEAM_ACCESS_REQUIRED`, the Git commit author needs access to the Vercel project’s team. A team administrator can grant that access, or an existing team member can publish the commit. Do not work around the team access check by changing the commit author identity.
-
-## Security and operational notes
-
-- The Next.js Proxy checks Supabase sessions for workspace routes and redirects signed-out users to `/login`.
-- The course-file API uses the signed-in user's Supabase session, RLS-protected metadata, private Storage objects, and short-lived signed preview URLs. Name duplicates within one user's course are rejected.
-- The tutor verifies the user and selected file owner, extracts only a small set of relevant text excerpts, and sends those excerpts with the question. It does not send other files or profile data. It does not parse PDF or Office uploads.
-- Tutor requests are limited to 12 per user per minute in each server process. This in-memory limit is best-effort on serverless deployments; use a shared rate limiter for strict cross-instance quotas.
-- Course cards still include example resource previews; uploaded course files are stored privately in Supabase.
