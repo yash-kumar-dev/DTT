@@ -74,6 +74,7 @@ create table if not exists public.course_files (
   created_at timestamptz not null default now()
 );
 create index if not exists course_files_owner_course_idx on public.course_files (user_id, course_code, created_at desc);
+create unique index if not exists course_files_unique_owner_course_name_idx on public.course_files (user_id, course_code, lower(file_name));
 
 -- Create a profile for every newly verified account.
 create or replace function public.handle_new_user()

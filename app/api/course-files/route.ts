@@ -4,7 +4,10 @@ import { createClient } from '@/lib/supabase/server';
 export const runtime = 'nodejs';
 const BUCKET = 'course-files';
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
-const allowedExtensions = new Set(['pdf','png','jpg','jpeg','webp','txt','md','csv','json','doc','docx','ppt','pptx']);
+const extensionTypes: Record<string,string> = {
+  pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',txt:'text/plain',md:'text/markdown',csv:'text/csv',json:'application/json',
+  doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+};
 
 function jsonError(message: string, status = 400) { return NextResponse.json({ error: message }, { status }); }
 
@@ -45,23 +48,25 @@ export async function POST(request: Request) {
   const courseCode = String(form.get('courseCode') ?? '').trim().toUpperCase();
   if (!(file instanceof File) || !file.size) return jsonError('Choose a non-empty file to upload.');
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (!allowedExtensions.has(extension)) return jsonError('Unsupported file type. Choose a PDF, image, text file, Word document, or PowerPoint file.');
+  if (!extensionTypes[extension]) return jsonError('Unsupported file type. Choose a PDF, image, text file, Word document, or PowerPoint file.', 415);
   if (file.size > MAX_FILE_SIZE) return jsonError('Files must be 4 MB or smaller. Compress the file and try again.');
   if (!/^[A-Z0-9_-]{2,20}$/.test(courseCode)) return jsonError('Choose a valid course.');
   const safeName = file.name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(-120) || `course-file.${extension}`;
+  const mimeType = extensionTypes[extension];
   const storagePath = `${auth.user.id}/${courseCode}/${crypto.randomUUID()}-${safeName}`;
-  const { error: uploadError } = await auth.supabase.storage.from(BUCKET).upload(storagePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+  const { error: uploadError } = await auth.supabase.storage.from(BUCKET).upload(storagePath, file, { contentType: mimeType, upsert: false });
   if (uploadError) return jsonError('Upload failed. Check your connection and try again.', 400);
   const { data, error } = await auth.supabase.from('course_files').insert({
     user_id: auth.user.id,
     course_code: courseCode,
     file_name: file.name.slice(0, 255),
-    mime_type: file.type || 'application/octet-stream',
+    mime_type: mimeType,
     file_size: file.size,
     storage_path: storagePath,
   }).select('id,course_code,file_name,mime_type,file_size,created_at').single();
   if (error || !data) {
     await auth.supabase.storage.from(BUCKET).remove([storagePath]);
+    if (error?.code === '23505') return jsonError('A file with that name already exists in this course.', 409);
     return jsonError('File bytes uploaded, but metadata could not be saved. Please try again.', 500);
   }
   return NextResponse.json({ file: data }, { status: 201 });

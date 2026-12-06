@@ -5,22 +5,18 @@ import { createClient } from '@/lib/supabase/client';
 import { Card } from '@/components/ui';
 
 type Profile = { full_name: string; college: string; branch: string; semester: number };
-const demoProfile: Profile = { full_name: 'Aarav Sharma', college: 'Woxsen University', branch: 'B.Tech ECE', semester: 1 };
 
 export function ProfileSettings() {
-  const [profile,setProfile]=useState<Profile>(demoProfile);
+  const [profile,setProfile]=useState<Profile>({ full_name:'', college:'', branch:'', semester:1 });
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [status,setStatus]=useState('');
-  const [isDemo,setIsDemo]=useState(false);
 
   useEffect(()=>{let active=true;async function load(){
-    if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY){if(active){setIsDemo(true);try{const saved=localStorage.getItem('studybuddy-profile');if(saved)setProfile({...demoProfile,...JSON.parse(saved)})}catch{}setLoading(false)}return}
     try{const client=createClient();const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error('Sign in again to load your profile.');const {data,error}=await client.from('profiles').select('full_name,college,branch,semester').eq('id',user.id).maybeSingle();if(error)throw new Error('Could not load your profile. Check that the Supabase schema has been applied.');if(active)setProfile({full_name:data?.full_name||user.user_metadata.full_name||'',college:data?.college||'',branch:data?.branch||'',semester:data?.semester||1})}catch(error){if(active)setStatus(error instanceof Error?error.message:'Could not load your profile.')}finally{if(active)setLoading(false)}
   }void load();return()=>{active=false}},[]);
 
   async function save(event:FormEvent<HTMLFormElement>){event.preventDefault();setSaving(true);setStatus('');try{
-    if(isDemo){localStorage.setItem('studybuddy-profile',JSON.stringify(profile));setStatus('Profile saved in this browser demo.');return}
     const client=createClient();const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error('Your session expired. Sign in again.');const {error}=await client.from('profiles').upsert({id:user.id,...profile},{onConflict:'id'});if(error)throw new Error('Could not save your profile. Please retry.');setStatus('Your profile has been saved.');
   }catch(error){setStatus(error instanceof Error?error.message:'Could not save your profile.')}finally{setSaving(false)}}
 

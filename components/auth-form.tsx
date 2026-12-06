@@ -126,7 +126,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {step === 'details' && <button className="btn btn-secondary" style={{ width: '100%', marginTop: 11 }} disabled={loading} onClick={continueWithGoogle}>Continue with Google</button>}
         {message && <div role={messageKind === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ padding: 12, borderRadius: 10, background: messageKind === 'error' ? 'var(--peach)' : messageKind === 'success' ? 'var(--mint)' : 'var(--soft)', color: 'var(--ink)', marginTop: 15, lineHeight: 1.5 }}>{message}</div>}
         {step === 'details' && <div className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: 17 }}>{mode === 'signup' ? 'Already have an account?' : 'New to StudyBuddy?'} <Link href={mode === 'signup' ? '/login' : '/signup'} style={{ color: 'var(--purple)', fontWeight: 700 }}>{mode === 'signup' ? 'Log in' : 'Sign up'}</Link><p style={{ marginBottom: 0 }}>We’ll email you a one-time code. No password needed.</p></div>}
-        {step === 'details' && !configured && <button className="pill" style={{ display: 'flex', margin: '14px auto 0', padding: 10 }} onClick={() => router.push('/schedule')}>✨ Continue in demo mode</button>}
+        {!configured && <p role="status" className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: 16 }}>Email sign-in is unavailable until this app is connected to Supabase. Add the project URL and anon key to your environment to continue.</p>}
       </div>
     </div>
   </main>;

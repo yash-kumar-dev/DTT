@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { BookOpen, FileText, UploadCloud, X, Trash2 } from 'lucide-react';
 import { Card, Progress } from '@/components/ui';
-import { CourseFileRecord, deleteCloudCourseFile, getCloudFileUrl, listCloudCourseFiles, loadLocalCourseFiles, saveLocalCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';
+import { CourseFileRecord, deleteCloudCourseFile, getCloudFileUrl, listCloudCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';
 
 const courses = [
   { code:'MA101',name:'Engineering Mathematics',credits:'4 credits',load:'Heavy load',progress:72,notes:['Eigenvalues & Diagonalization Cheat Sheet.txt','Cayley–Hamilton Solved Problem Set.txt'] },
@@ -13,36 +13,32 @@ const courses = [
   { code:'CS104',name:'CTPS',credits:'4 credits',load:'Coding labs',progress:68,notes:['Recursion & Trees Lecture Notes.txt','Min-Heap & Huffman Trace.txt'] },
   { code:'HS105',name:'EVS',credits:'2 credits',load:'Readings',progress:90,notes:['Biodiversity Chapter Summary.txt'] },
 ];
-const cloudEnabled = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 const maxBytes = 4 * 1024 * 1024;
 type Viewer = { name:string; url?:string; text?:string; type:'pdf'|'image'|'text'|'download' };
 
 export function CourseResources() {
   const [course,setCourse]=useState<(typeof courses)[number]|null>(null);
-  const [uploads,setUploads]=useState<Record<string,(File|CourseFileRecord)[]>>({});
+  const [uploads,setUploads]=useState<Record<string,CourseFileRecord[]>>({});
   const [viewer,setViewer]=useState<Viewer|null>(null);
   const [error,setError]=useState('');
   const [uploadProgress,setUploadProgress]=useState<number|null>(null);
   const [busy,setBusy]=useState(false);
 
   async function refreshCourseFiles(courseCode:string) {
-    const files=cloudEnabled?await listCloudCourseFiles(courseCode):await loadLocalCourseFiles(courseCode);
+    const files=await listCloudCourseFiles(courseCode);
     setUploads(previous=>({...previous,[courseCode]:files}));
   }
-  useEffect(()=>{let active=true;Promise.all(courses.map(async item=>[item.code,cloudEnabled?await listCloudCourseFiles(item.code):await loadLocalCourseFiles(item.code)] as const)).then(rows=>{if(active)setUploads(Object.fromEntries(rows))}).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:'Could not load your course files.')});return()=>{active=false}},[]);
+  useEffect(()=>{let active=true;Promise.all(courses.map(async item=>[item.code,await listCloudCourseFiles(item.code)] as const)).then(rows=>{if(active)setUploads(Object.fromEntries(rows))}).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:'Could not load your course files.')});return()=>{active=false}},[]);
 
-  function isCloudFile(file:File|CourseFileRecord):file is CourseFileRecord { return !(file instanceof File); }
-  async function openFile(file:File|CourseFileRecord,name:string) {
+  async function openFile(file:CourseFileRecord,name:string) {
     setError('');
     try {
-      let blob:Blob;
-      if(isCloudFile(file)) { const url=await getCloudFileUrl(file.id); const response=await fetch(url); if(!response.ok)throw new Error('Could not download a private preview.'); blob=await response.blob(); }
-      else blob=file;
+      const url=await getCloudFileUrl(file.id); const response=await fetch(url); if(!response.ok)throw new Error('Could not download a private preview.'); const blob=await response.blob();
       if(blob.type==='text/plain'||blob.type==='text/markdown'||blob.type==='text/csv'||blob.type==='application/json'||/\.(txt|md|csv|json)$/i.test(name)) { setViewer({name,text:await blob.text(),type:'text'});return; }
-      const url=URL.createObjectURL(blob);
-      if(blob.type==='application/pdf'||/\.pdf$/i.test(name))setViewer({name,url,type:'pdf'});
-      else if(blob.type.startsWith('image/'))setViewer({name,url,type:'image'});
-      else setViewer({name,url,type:'download'});
+      const objectUrl=URL.createObjectURL(blob);
+      if(blob.type==='application/pdf'||/\.pdf$/i.test(name))setViewer({name,url:objectUrl,type:'pdf'});
+      else if(blob.type.startsWith('image/'))setViewer({name,url:objectUrl,type:'image'});
+      else setViewer({name,url:objectUrl,type:'download'});
     } catch(reason) { setError(reason instanceof Error?reason.message:'Could not open this file.'); }
   }
   function closeViewer(){if(viewer?.url)URL.revokeObjectURL(viewer.url);setViewer(null);}
@@ -50,30 +46,32 @@ export function CourseResources() {
     if(!course||!selected?.length)return;
     setError('');setBusy(true);
     try {
+      const alreadyUploaded=(uploads[course.code]||[]).map(file=>fileName(file).toLocaleLowerCase());
       for(const file of Array.from(selected)) {
         const extension=file.name.split('.').pop()?.toLowerCase();
         if(!extension||!['pdf','png','jpg','jpeg','webp','txt','md','csv','json','doc','docx','ppt','pptx'].includes(extension))throw new Error(`${file.name}: unsupported file type.`);
         if(file.size>maxBytes)throw new Error(`${file.name}: files must be 4 MB or smaller.`);
-        if(cloudEnabled) { setUploadProgress(0); await uploadCloudCourseFile(course.code,file,setUploadProgress); }
-        else { const current=await loadLocalCourseFiles(course.code);await saveLocalCourseFiles(course.code,[...current,file]); }
+        if(alreadyUploaded.includes(file.name.toLocaleLowerCase()))throw new Error(`${file.name}: a file with that name is already in this course.`);
+        setUploadProgress(0); await uploadCloudCourseFile(course.code,file,setUploadProgress);
+        alreadyUploaded.push(file.name.toLocaleLowerCase());
+        await refreshCourseFiles(course.code);
       }
-      await refreshCourseFiles(course.code);
     } catch(reason) { setError(reason instanceof Error?reason.message:'Upload failed. Check your connection and retry.'); }
     finally {setBusy(false);setUploadProgress(null);}
   }
-  async function removeFile(file:File|CourseFileRecord) {
-    if(!course||!isCloudFile(file))return;
+  async function removeFile(file:CourseFileRecord) {
+    if(!course)return;
     setBusy(true);setError('');
     try { await deleteCloudCourseFile(file.id);await refreshCourseFiles(course.code); }
     catch(reason) {setError(reason instanceof Error?reason.message:'Could not remove this file.');}
     finally {setBusy(false);}
   }
 
-  const fileName=(file:File|CourseFileRecord)=>isCloudFile(file)?file.file_name:file.name;
-  return <><div className="grid-auto">{courses.map(item=><Card key={item.code} style={{background:item.code==='MA101'?'var(--lav)':item.code==='PH102'?'var(--sky)':item.code==='EC103'?'var(--mint)':item.code==='CS104'?'var(--butter)':'var(--peach)'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="pill">📘 {item.code}</span><span className="pill">{item.load}</span></div><h3 style={{margin:'17px 0 4px'}}>{item.name}</h3><div className="muted">{item.credits} · {item.notes.length+(uploads[item.code]?.length||0)} resources</div><Progress value={item.progress} label="Semester progress"/><button className="btn btn-secondary" style={{width:'100%',marginTop:16}} onClick={()=>{setCourse(item);setError('')}}><BookOpen size={15}/> View resources</button></Card>)}</div>
-  {course&&<div role="dialog" aria-modal="true" aria-label={`${course.name} resources`} onClick={()=>!busy&&setCourse(null)} style={{position:'fixed',inset:0,zIndex:30,background:'rgba(16,14,31,.55)',display:'grid',placeItems:'center',padding:18}}><div className="card" onClick={event=>event.stopPropagation()} style={{width:'min(100%,640px)',maxHeight:'85vh',overflow:'auto',background:'var(--card)',padding:22}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}><div><span className="pill">📚 {course.code}</span><h2 style={{margin:'10px 0 0'}}>{course.name} · Notes & cheat sheets</h2></div><button className="pill" onClick={()=>setCourse(null)} aria-label="Close resources"><X size={18}/></button></div><p className="muted">Choose a source file to preview it, or add your own course materials. {cloudEnabled?<strong>Files are private and synced to your account.</strong>:<strong>Demo uploads are saved on this device only. Configure Supabase for private cloud storage.</strong>}</p>
+  const fileName=(file:CourseFileRecord)=>file.file_name;
+  return <>{error&&!course&&<div role="alert" className="card" style={{padding:12,marginBottom:14,background:"var(--peach)"}}>{error}</div>}<div className="grid-auto">{courses.map(item=><Card key={item.code} style={{background:item.code==='MA101'?'var(--lav)':item.code==='PH102'?'var(--sky)':item.code==='EC103'?'var(--mint)':item.code==='CS104'?'var(--butter)':'var(--peach)'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="pill">📘 {item.code}</span><span className="pill">{item.load}</span></div><h3 style={{margin:'17px 0 4px'}}>{item.name}</h3><div className="muted">{item.credits} · {item.notes.length+(uploads[item.code]?.length||0)} resources</div><Progress value={item.progress} label="Semester progress"/><button className="btn btn-secondary" style={{width:'100%',marginTop:16}} onClick={()=>{setCourse(item);setError('')}}><BookOpen size={15}/> View resources</button></Card>)}</div>
+  {course&&<div role="dialog" aria-modal="true" aria-label={`${course.name} resources`} onClick={()=>!busy&&setCourse(null)} style={{position:'fixed',inset:0,zIndex:30,background:'rgba(16,14,31,.55)',display:'grid',placeItems:'center',padding:18}}><div className="card" onClick={event=>event.stopPropagation()} style={{width:'min(100%,640px)',maxHeight:'85vh',overflow:'auto',background:'var(--card)',padding:22}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}><div><span className="pill">📚 {course.code}</span><h2 style={{margin:'10px 0 0'}}>{course.name} · Notes & cheat sheets</h2></div><button className="pill" onClick={()=>setCourse(null)} aria-label="Close resources"><X size={18}/></button></div><p className="muted">Choose a source file to preview it, or add your own course materials. <strong>Files are private and synced to your account.</strong></p>
     {error&&<div role="alert" className="card" style={{padding:12,marginBottom:12,background:'var(--peach)'}}>{error}</div>}
-    <div style={{display:'grid',gap:9}}>{[...course.notes.map(name=>({name,demo:true as const})),...(uploads[course.code]||[]).map(file=>({name:fileName(file),file}))].map((item,index)=><div key={`${item.name}-${index}`} className="card" style={{padding:12,display:'flex',alignItems:'center',gap:10,boxShadow:'var(--shadow-sm)'}}><FileText size={18} color="var(--purple)"/><span style={{flex:1,fontWeight:700,overflowWrap:'anywhere'}}>{item.name}{'demo'in item&&<small className="muted"> · example file</small>}</span><button className="btn btn-secondary" onClick={()=>'file'in item&&item.file?void openFile(item.file,item.name):setViewer({name:item.name,text:`${course.name} · ${course.code}\n\nStudyBuddy example preview\n\nThis is a sample course resource. Upload your own notes or source file to preview the original content here.`,type:'text'})}>View file</button>{'file'in item&&item.file&&isCloudFile(item.file)&&<button className="pill" disabled={busy} onClick={()=>void removeFile(item.file!)} aria-label={`Delete ${item.name}`}><Trash2 size={15}/></button>}</div>)}</div>
+    <div style={{display:'grid',gap:9}}>{[...course.notes.map(name=>({name,demo:true as const})),...(uploads[course.code]||[]).map(file=>({name:fileName(file),file}))].map((item,index)=><div key={`${item.name}-${index}`} className="card" style={{padding:12,display:'flex',alignItems:'center',gap:10,boxShadow:'var(--shadow-sm)'}}><FileText size={18} color="var(--purple)"/><span style={{flex:1,fontWeight:700,overflowWrap:'anywhere'}}>{item.name}{'demo'in item&&<small className="muted"> · example file</small>}</span><button className="btn btn-secondary" onClick={()=>'file'in item&&item.file?void openFile(item.file,item.name):setViewer({name:item.name,text:`${course.name} · ${course.code}\n\nStudyBuddy example preview\n\nThis is a sample course resource. Upload your own notes or source file to preview the original content here.`,type:'text'})}>View file</button>{'file'in item&&item.file&&<button className="pill" disabled={busy} onClick={()=>void removeFile(item.file!)} aria-label={`Delete ${item.name}`}><Trash2 size={15}/></button>}</div>)}</div>
     <label className="card" style={{display:'grid',placeItems:'center',gap:8,padding:20,marginTop:14,borderStyle:'dashed',background:'var(--butter)',cursor:busy?'wait':'pointer',opacity:busy ? .75 : 1}}><UploadCloud size={22}/><strong>{busy?'Uploading…':'Choose course files'}</strong><span className="muted">PDF, images, text, Word, or PowerPoint · maximum 4 MB each</span>{uploadProgress!==null&&<div style={{width:'100%',height:8,background:'var(--soft)',borderRadius:99,overflow:'hidden'}}><div style={{height:'100%',width:`${uploadProgress}%`,background:'var(--purple)',transition:'width .15s'}}/></div>}<input type="file" multiple disabled={busy} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,.doc,.docx,.ppt,.pptx" style={{display:'none'}} onChange={event=>{void handleUpload(event.currentTarget.files);event.currentTarget.value=''}}/></label>
   </div></div>}
   {viewer&&<div role="dialog" aria-modal="true" aria-label={`Preview ${viewer.name}`} onClick={closeViewer} style={{position:'fixed',inset:0,zIndex:40,background:'rgba(16,14,31,.65)',display:'grid',placeItems:'center',padding:18}}><div className="card" onClick={event=>event.stopPropagation()} style={{width:'min(100%,860px)',height:'min(86vh,760px)',display:'flex',flexDirection:'column',padding:16}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingBottom:12}}><strong>📄 {viewer.name}</strong><button className="pill" onClick={closeViewer} aria-label="Close preview"><X size={18}/></button></div>{viewer.type==='pdf'&&viewer.url?<iframe title={viewer.name} src={viewer.url} style={{flex:1,width:'100%',border:'2px solid var(--line)',borderRadius:10}}/>:viewer.type==='image'&&viewer.url?<div style={{flex:1,display:'grid',placeItems:'center',overflow:'auto'}}><Image unoptimized width={1200} height={900} src={viewer.url} alt={viewer.name} style={{maxWidth:'100%',maxHeight:'100%',width:'auto',height:'auto',objectFit:'contain'}}/></div>:viewer.type==='text'?<pre style={{flex:1,overflow:'auto',whiteSpace:'pre-wrap',padding:20,border:'2px solid var(--line)',borderRadius:10,background:'var(--soft)',fontFamily:'JetBrains Mono,monospace'}}>{viewer.text}</pre>:<div style={{flex:1,display:'grid',placeItems:'center'}}><a className="btn" href={viewer.url} download={viewer.name}>Download {viewer.name}</a></div>}</div></div>}</>;
