@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -18,6 +18,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'verification_failed') showMessage('Sign-in could not be completed. Check the Supabase callback URL and Google provider settings, then try again.', 'error');
+    if (params.get('setup') === 'supabase') showMessage('Connect Supabase email authentication before signing in.', 'info');
+  }, []);
 
   function showMessage(text: string, kind: 'error' | 'success' | 'info' = 'info') {
     setMessage(text);
@@ -72,7 +78,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
         return;
       }
       showMessage('Email verified. Opening your StudyBuddy workspace…', 'success');
-      router.replace(mode === 'signup' ? '/setup' : '/schedule');
+      const requestedPath = new URLSearchParams(window.location.search).get('next');
+      const safePath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.startsWith('/\\') ? requestedPath : '/schedule';
+      router.replace(mode === 'signup' ? '/setup' : safePath);
       router.refresh();
     } catch (error) {
       showMessage(error instanceof Error ? error.message : 'Could not verify that code.', 'error');
@@ -115,8 +123,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <div className="card" style={{ padding: 30 }}>
         <div style={{ textAlign: 'center', marginBottom: 22 }}><h1 style={{ fontSize: 25, margin: '0 0 8px' }}>{step === 'otp' ? 'Check your inbox' : mode === 'signup' ? 'Create your student account' : 'Welcome back'}</h1><p className="muted" style={{ margin: 0 }}>{step === 'otp' ? `Enter the 6-digit code sent to ${email}.` : mode === 'signup' ? 'A calmer semester starts here.' : 'Pick up where your study plan left off.'}</p></div>
         {step === 'details' ? <form onSubmit={sendCode} style={{ display: 'grid', gap: 15 }}>
-          {mode === 'signup' && <label><span className="label">Full name</span><input className="field" name="name" placeholder="Aarav Sharma" autoComplete="name" required/></label>}
-          <label><span className="label">College email</span><input className="field" name="email" type="email" placeholder="you@university.edu" autoComplete="email" required/></label>
+          {mode === 'signup' && <label><span className="label">Full name</span><input className="field" name="name" placeholder="Your name" autoComplete="name" required/></label>}
+          <label><span className="label">Email</span><input className="field" name="email" type="email" placeholder="you@example.com" autoComplete="email" required/></label>
           <button className="btn" disabled={loading}>{loading ? 'Sending code…' : 'Email me a sign-in code'}</button>
         </form> : <form onSubmit={verifyCode} style={{ display: 'grid', gap: 15 }}>
           <label><span className="label">One-time code</span><input className="field" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="123456" value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} required/></label>

@@ -24,7 +24,9 @@ export default function Setup() {
         const sb = createClient();
         const { data: { user } } = await sb.auth.getUser();
         if (user) {
-          const { error: profileError } = await sb.from('profiles').upsert({ id:user.id, full_name:user.user_metadata.full_name||'Aarav Sharma', college:'Woxsen University', branch:'B.Tech ECE', semester:1, peak_window:peak, daily_capacity_hrs:hours, pomodoro_enabled:true, protect_saturday:true });
+          const { data: currentProfile, error: readProfileError } = await sb.from('profiles').select('full_name,college,branch,semester').eq('id',user.id).maybeSingle();
+          if (readProfileError) throw readProfileError;
+          const { error: profileError } = await sb.from('profiles').upsert({ id:user.id, full_name:currentProfile?.full_name||user.user_metadata.full_name||'', college:currentProfile?.college||user.user_metadata.college||'', branch:currentProfile?.branch||user.user_metadata.branch||'', semester:currentProfile?.semester||1, peak_window:peak, daily_capacity_hrs:hours, pomodoro_enabled:true, protect_saturday:true });
           if (profileError) throw profileError;
           const rows = courses.filter(([code]) => selected.includes(code)).map(([code,name],i) => ({ user_id:user.id, code, name, credits:i===4?2:4, load_label:['Heavy Load','Numericals','Lab + Theory','Coding Labs','Readings'][i], color_hex:['#673AB7','#536DFE','#40C4C8','#F4A642','#E87598'][i] }));
           if (rows.length) { const {error} = await sb.from('courses').upsert(rows,{onConflict:'user_id,code'}); if (error) throw error; }

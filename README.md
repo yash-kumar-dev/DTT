@@ -24,7 +24,9 @@ StudyBuddy is a Next.js student workspace with email OTP accounts, private cours
 
 3. In Supabase Authentication → URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URL allowlist. For production, set the deployed site URL and add `https://YOUR_DOMAIN/auth/callback` as well.
 
-4. In Authentication → Providers, enable Email and configure the email template to deliver the one-time token (`{{ .Token }}`). Configure a production SMTP provider and suitable OTP expiry/rate limits before inviting real users. Google sign-in remains optional; enable its provider only if you want to keep using that button.
+4. In Authentication → Providers, enable Email and configure the email template to deliver the one-time token (`{{ .Token }}`). Configure a production SMTP provider and suitable OTP expiry/rate limits before inviting real users.
+
+5. To use **Continue with Google**, create a Google OAuth client in Google Cloud Console. Add your Supabase project's callback URL (`https://YOUR_PROJECT.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google, then enter the Google client ID and secret under Supabase Authentication → Providers → Google and enable the provider. Add both local and production app callback URLs to the Supabase redirect URL allowlist above. The app's Google button starts Supabase OAuth and returns through `/auth/callback`; Google credentials stay in Supabase and do not belong in this repository.
 
 The `course-files` bucket is private. Its 4 MB limit and supported MIME types are set in SQL. Storage paths start with the authenticated user UUID, and database and Storage RLS policies restrict file records and objects to their owner. Uploaded file contents are never public. The tutor currently reads only TXT, Markdown, CSV, and JSON uploads; other supported files remain available for private preview/download in Courses.
 
