@@ -1,6 +1,6 @@
 # StudyBuddy
 
-StudyBuddy is a Next.js student workspace with email OTP accounts, private course files, and an optional AI study tutor.
+StudyBuddy is a Next.js student workspace with email/password and email-code accounts, private course files, and an optional AI study tutor.
 
 ## Requirements
 
@@ -15,6 +15,7 @@ StudyBuddy is a Next.js student workspace with email OTP accounts, private cours
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+   NEXT_PUBLIC_EMAIL_CODE_ENABLED=false
    GEMINI_API_KEY=
    ```
 
@@ -24,11 +25,13 @@ StudyBuddy is a Next.js student workspace with email OTP accounts, private cours
 
 3. In Supabase Authentication → URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URL allowlist. For production, set the deployed site URL and add `https://YOUR_DOMAIN/auth/callback` as well.
 
-4. In Authentication → Providers, enable Email. In Email Templates, put `{{ .Token }}` in both **Confirm signup** and **Magic link or OTP** so new and returning users both receive a code. For delivery beyond project team addresses, configure a custom SMTP provider under Authentication settings before testing with personal inboxes. Supabase's built-in sender is for testing only: it restricts recipients to project team members and currently allows only a small number of emails per hour. Check Auth email logs and the mail provider's delivery logs when debugging missing messages.
+4. In Authentication → Providers, enable Email. Password sign-up/sign-in is the default. Email-code sign-in is hidden unless `NEXT_PUBLIC_EMAIL_CODE_ENABLED=true`; turn it on only after SMTP delivery is configured and verified. If email confirmation is enabled, configure SMTP and confirm new accounts from email; for immediate account creation during a demo, you can disable **Confirm email** in Supabase Auth settings. Existing code-only users can set a password from Profile & settings after they can sign in. Supabase's built-in sender is for testing only and has strict recipient and rate limits. Check Auth email logs and your mail provider's delivery logs when debugging missing messages.
 
 5. To use **Continue with Google**, create a Google OAuth client in Google Cloud Console. Add your Supabase project's callback URL (`https://YOUR_PROJECT.supabase.co/auth/v1/callback`) as an authorized redirect URI in Google, then enter the Google client ID and secret under Supabase Authentication → Providers → Google and enable the provider. Add both local and production app callback URLs to the Supabase redirect URL allowlist above. The app's Google button starts Supabase OAuth and returns through `/auth/callback`; Google credentials stay in Supabase and do not belong in this repository.
 
 The `course-files` bucket is private. Its 4 MB limit and supported MIME types are set in SQL. Storage paths start with the authenticated user UUID, and database and Storage RLS policies restrict file records and objects to their owner. Uploaded file contents are never public. The tutor currently reads only TXT, Markdown, CSV, and JSON uploads; other supported files remain available for private preview/download in Courses.
+
+The public `/demo` page is a read-only sample profile and workspace for **Yash Kumar** (Wosen University, B.Tech ECE, Year 1, Semester 1). It is not a shared login or a saved user account. Each real student's course data and files remain private to their own Supabase account.
 
 ## Run locally
 
