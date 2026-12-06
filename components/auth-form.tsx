@@ -30,6 +30,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setMessageKind(kind);
   }
 
+  function authErrorMessage(error: unknown, flow: 'email' | 'google') {
+    const raw = error instanceof Error ? error.message : '';
+    const normalized = raw.toLowerCase();
+    if (flow === 'google' && (normalized.includes('unsupported provider') || normalized.includes('provider is not enabled'))) {
+      return 'Google sign-in is not enabled in Supabase yet. Add a Google OAuth Client ID and Secret under Authentication → Providers → Google, then enable the provider.';
+    }
+    if (normalized.includes('email address not authorized')) {
+      return 'Supabase’s default email sender only delivers to project team addresses. Configure custom SMTP in Supabase Auth settings to send codes to other email addresses.';
+    }
+    if (normalized.includes('over_email_send_rate_limit') || normalized.includes('email rate limit')) {
+      return 'Supabase’s email sending limit was reached. Wait before requesting another code, or configure custom SMTP for your project.';
+    }
+    if (normalized.includes('over_request_rate_limit') || normalized.includes('too many requests')) {
+      return 'Too many code requests. Wait a minute and try again.';
+    }
+    return raw || (flow === 'google' ? 'Google sign-in could not be started.' : 'Could not send a code. Please try again.');
+  }
+
   async function sendCode(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -51,9 +69,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
       });
       if (error) throw error;
       setStep('otp');
-      showMessage(`A one-time code has been sent to ${formEmail}. It may take a minute to arrive.`, 'success');
+      showMessage(`Supabase accepted the code request for ${formEmail}. If this email already has an account, check your inbox and spam folder. New students should use Sign up first.`, 'success');
     } catch (error) {
-      showMessage(error instanceof Error ? error.message : 'Could not send a code. Please try again.', 'error');
+      showMessage(authErrorMessage(error, 'email'), 'error');
     } finally {
       setLoading(false);
     }
@@ -97,9 +115,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
       const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: mode === 'signup', data: mode === 'signup' ? { full_name: fullName } : undefined } });
       if (error) throw error;
       setCode('');
-      showMessage(`A fresh code was sent to ${email}. Older codes may no longer work.`, 'success');
+      showMessage(`Supabase accepted a new code request for ${email}. Check inbox and spam. Older codes may no longer work.`, 'success');
     } catch (error) {
-      showMessage(error instanceof Error ? error.message : 'Could not resend the code.', 'error');
+      showMessage(authErrorMessage(error, 'email'), 'error');
     } finally {
       setLoading(false);
     }
@@ -112,7 +130,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       const { error } = await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/auth/callback?next=/schedule` } });
       if (error) throw error;
     } catch (error) {
-      showMessage(error instanceof Error ? error.message : 'Google sign-in could not be started.', 'error');
+      showMessage(authErrorMessage(error, 'google'), 'error');
       setLoading(false);
     }
   }
