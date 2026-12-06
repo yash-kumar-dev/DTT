@@ -44,7 +44,9 @@ npm run lint
 npm run build
 ```
 
-Deploy as a standard Next.js app (for example, to Vercel). Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the hosting environment. Set `GEMINI_API_KEY` only if the tutor should be enabled. Apply the Supabase schema before deployment, add the production callback URL to Supabase Auth redirects, and configure production SMTP. No service-role key is required by the app.
+Deploy as a standard Next.js app (for example, to Vercel). Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the hosting environment. Set `GEMINI_API_KEY` only if the tutor should be enabled. For Vercel, add these under the Production environment and redeploy after changing them. Apply the Supabase schema before deployment, add the production callback URL to Supabase Auth redirects, and configure production SMTP. No service-role key is required by the app.
+
+If Vercel reports `TEAM_ACCESS_REQUIRED`, the Git commit author needs access to the Vercel project’s team. A team administrator can grant that access, or an existing team member can publish the commit. Do not work around the team access check by changing the commit author identity.
 
 ## Security and operational notes
 
