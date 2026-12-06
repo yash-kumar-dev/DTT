@@ -1,6 +1,133 @@
 'use client';
-import {useState} from 'react';import Link from 'next/link';import {useRouter} from 'next/navigation';import {createClient} from '@/lib/supabase/client';import {Eye,EyeOff,Sparkles} from 'lucide-react';import {BrandMark} from '@/components/brand-mark';
-export function AuthForm({mode}:{mode:'login'|'signup'}){const [show,setShow]=useState(false),[message,setMessage]=useState(''),[loading,setLoading]=useState(false);const router=useRouter();async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setLoading(true);setMessage('');const data=Object.fromEntries(new FormData(e.currentTarget).entries());if(!process.env.NEXT_PUBLIC_SUPABASE_URL){setMessage('Demo mode is ready. Add Supabase keys in .env.local to enable account access.');setLoading(false);return}const supabase=createClient();const result=mode==='signup'?await supabase.auth.signUp({email:String(data.email),password:String(data.password),options:{data:{full_name:String(data.name)}}}):await supabase.auth.signInWithPassword({email:String(data.email),password:String(data.password)});setLoading(false);if(result.error){setMessage(result.error.message);return}if(mode==='signup'&&!result.data.session){setMessage('Check your inbox to verify your email, then log in.');return}router.push(mode==='signup'?'/setup':'/schedule');router.refresh()}
-async function reset(){const email=prompt('Enter your email address for a password reset');if(!email)return;if(!process.env.NEXT_PUBLIC_SUPABASE_URL){setMessage('Configure Supabase to send a password reset email.');return}const {error}=await createClient().auth.resetPasswordForEmail(email,{redirectTo:`${location.origin}/auth/callback?next=/login`});setMessage(error?.message||'Password reset email sent. Check your inbox.')}async function google(){if(!process.env.NEXT_PUBLIC_SUPABASE_URL){setMessage('Configure Supabase and enable Google in Auth → Providers to use Google sign-in.');return}const {error}=await createClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:`${location.origin}/auth/callback?next=/schedule`}});if(error)setMessage(error.message)}
-return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20}}><div style={{width:'min(100%,430px)'}}><Link href="/" style={{display:'flex',alignItems:'center',gap:9,justifyContent:'center',fontSize:21,fontWeight:800,marginBottom:22}}><BrandMark size={38}/>StudyBuddy</Link><div className="card" style={{padding:30}}><div style={{textAlign:'center',marginBottom:22}}><h1 style={{fontSize:25,margin:'0 0 8px'}}>{mode==='signup'?'Create your student account':'Welcome back'}</h1><p className="muted" style={{margin:0}}>{mode==='signup'?'A calmer semester starts here.':'Pick up where your study plan left off.'}</p></div><form onSubmit={submit} style={{display:'grid',gap:15}}>{mode==='signup'&&<label><span className="label">Full name</span><input className="field" name="name" placeholder="Aarav Sharma" required/></label>}<label><span className="label">College email</span><input className="field" name="email" type="email" placeholder="you@university.edu" required/></label><label><span className="label">Password</span><div style={{position:'relative'}}><input className="field" name="password" type={show?'text':'password'} minLength={8} placeholder="At least 8 characters" required style={{paddingRight:45}}/><button type="button" onClick={()=>setShow(!show)} style={{position:'absolute',right:12,top:12,border:0,background:'none',color:'var(--muted)'}}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>{mode==='login'&&<button type="button" onClick={reset} style={{justifySelf:'end',border:0,background:'transparent',color:'var(--purple)',fontSize:12,fontWeight:700}}>Forgot password?</button>}<button className="btn" disabled={loading}>{loading?'Please wait…':mode==='signup'?'Create account':'Log in'}</button></form><button className="btn btn-secondary" style={{width:'100%',marginTop:11}} onClick={google}>Continue with Google</button><button className="pill" style={{display:'flex',margin:'14px auto 0',padding:10}} onClick={()=>{router.push('/schedule')}}><Sparkles size={14}/> Use demo account</button>{message&&<div role="status" style={{padding:12,borderRadius:10,background:'var(--soft)',color:'var(--muted)',marginTop:15,lineHeight:1.5}}>{message}</div>}<div className="muted" style={{fontSize:12,textAlign:'center',marginTop:17}}>{mode==='signup'?'Already have an account?':'New to StudyBuddy?'} <Link href={mode==='signup'?'/login':'/signup'} style={{color:'var(--purple)',fontWeight:700}}>{mode==='signup'?'Log in':'Sign up'}</Link></div></div><p className="muted" style={{textAlign:'center',fontSize:11,marginTop:18}}>By continuing, you agree to use StudyBuddy thoughtfully and kindly.</p></div></main>}
 
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+import { BrandMark } from '@/components/brand-mark';
+
+type Mode = 'login' | 'signup';
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  const [step, setStep] = useState<'details' | 'otp'>('details');
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [code, setCode] = useState('');
+  const [message, setMessage] = useState('');
+  const [messageKind, setMessageKind] = useState<'error' | 'success' | 'info'>('info');
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+  function showMessage(text: string, kind: 'error' | 'success' | 'info' = 'info') {
+    setMessage(text);
+    setMessageKind(kind);
+  }
+
+  async function sendCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setMessage('');
+    const form = new FormData(event.currentTarget);
+    const formEmail = String(form.get('email') ?? '').trim().toLowerCase();
+    const name = String(form.get('name') ?? '').trim();
+    setEmail(formEmail);
+    setFullName(name);
+    if (!configured) {
+      showMessage('Demo mode is ready. Add your Supabase URL and anon key to .env.local to enable email sign-in.', 'info');
+      setLoading(false);
+      return;
+    }
+    try {
+      const { error } = await createClient().auth.signInWithOtp({
+        email: formEmail,
+        options: { shouldCreateUser: mode === 'signup', data: mode === 'signup' ? { full_name: name } : undefined },
+      });
+      if (error) throw error;
+      setStep('otp');
+      showMessage(`A one-time code has been sent to ${formEmail}. It may take a minute to arrive.`, 'success');
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not send a code. Please try again.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setMessage('');
+    if (!configured) {
+      setLoading(false);
+      showMessage('Configure Supabase to verify email codes.', 'error');
+      return;
+    }
+    try {
+      const { error } = await createClient().auth.verifyOtp({ email, token: code.trim(), type: 'email' });
+      if (error) {
+        const text = error.message.toLowerCase().includes('expired')
+          ? 'That code has expired. Request a new code and try again.'
+          : 'That code is invalid or has expired. Check it and try again, or request a new one.';
+        showMessage(text, 'error');
+        return;
+      }
+      showMessage('Email verified. Opening your StudyBuddy workspace…', 'success');
+      router.replace(mode === 'signup' ? '/setup' : '/schedule');
+      router.refresh();
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not verify that code.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resendCode() {
+    if (!configured || loading) return;
+    setLoading(true);
+    setMessage('');
+    try {
+      const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: mode === 'signup', data: mode === 'signup' ? { full_name: fullName } : undefined } });
+      if (error) throw error;
+      setCode('');
+      showMessage(`A fresh code was sent to ${email}. Older codes may no longer work.`, 'success');
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not resend the code.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    if (!configured) { showMessage('Configure Supabase and enable Google under Authentication → Providers to use Google sign-in.', 'info'); return; }
+    setLoading(true);
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/auth/callback?next=/schedule` } });
+      if (error) throw error;
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Google sign-in could not be started.', 'error');
+      setLoading(false);
+    }
+  }
+
+  return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 20 }}>
+    <div style={{ width: 'min(100%,430px)' }}>
+      <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, justifyContent: 'center', fontSize: 21, fontWeight: 800, marginBottom: 22 }}><BrandMark size={38}/>StudyBuddy</Link>
+      <div className="card" style={{ padding: 30 }}>
+        <div style={{ textAlign: 'center', marginBottom: 22 }}><h1 style={{ fontSize: 25, margin: '0 0 8px' }}>{step === 'otp' ? 'Check your inbox' : mode === 'signup' ? 'Create your student account' : 'Welcome back'}</h1><p className="muted" style={{ margin: 0 }}>{step === 'otp' ? `Enter the 6-digit code sent to ${email}.` : mode === 'signup' ? 'A calmer semester starts here.' : 'Pick up where your study plan left off.'}</p></div>
+        {step === 'details' ? <form onSubmit={sendCode} style={{ display: 'grid', gap: 15 }}>
+          {mode === 'signup' && <label><span className="label">Full name</span><input className="field" name="name" placeholder="Aarav Sharma" autoComplete="name" required/></label>}
+          <label><span className="label">College email</span><input className="field" name="email" type="email" placeholder="you@university.edu" autoComplete="email" required/></label>
+          <button className="btn" disabled={loading}>{loading ? 'Sending code…' : 'Email me a sign-in code'}</button>
+        </form> : <form onSubmit={verifyCode} style={{ display: 'grid', gap: 15 }}>
+          <label><span className="label">One-time code</span><input className="field" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="123456" value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} required/></label>
+          <button className="btn" disabled={loading || code.length !== 6}>{loading ? 'Verifying…' : 'Verify code'}</button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><button type="button" className="pill" onClick={resendCode} disabled={loading}>Resend code</button><button type="button" className="pill" onClick={() => { setStep('details'); setCode(''); setMessage(''); }}>Change email</button></div>
+        </form>}
+        {step === 'details' && <button className="btn btn-secondary" style={{ width: '100%', marginTop: 11 }} disabled={loading} onClick={continueWithGoogle}>Continue with Google</button>}
+        {message && <div role={messageKind === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ padding: 12, borderRadius: 10, background: messageKind === 'error' ? 'var(--peach)' : messageKind === 'success' ? 'var(--mint)' : 'var(--soft)', color: 'var(--ink)', marginTop: 15, lineHeight: 1.5 }}>{message}</div>}
+        {step === 'details' && <div className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: 17 }}>{mode === 'signup' ? 'Already have an account?' : 'New to StudyBuddy?'} <Link href={mode === 'signup' ? '/login' : '/signup'} style={{ color: 'var(--purple)', fontWeight: 700 }}>{mode === 'signup' ? 'Log in' : 'Sign up'}</Link><p style={{ marginBottom: 0 }}>We’ll email you a one-time code. No password needed.</p></div>}
+        {step === 'details' && !configured && <button className="pill" style={{ display: 'flex', margin: '14px auto 0', padding: 10 }} onClick={() => router.push('/schedule')}>✨ Continue in demo mode</button>}
+      </div>
+    </div>
+  </main>;
+}
