@@ -1,6 +1,6 @@
 # StudyBuddy
 
-StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud Firestore, Cloud Storage, and an optional Gemini study tutor.
+StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud Firestore, Cloud Storage, and an optional OpenAI or Gemini study tutor.
 
 ## Firebase project setup
 
@@ -13,10 +13,13 @@ StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud F
    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_PROJECT.firebasestorage.app
    NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_WEB_APP_ID
    FIREBASE_SERVICE_ACCOUNT_JSON_BASE64=
+   AI_PROVIDER=auto
+   OPENAI_API_KEY=
+   OPENAI_MODEL=gpt-6.2-sol
    GEMINI_API_KEY=
    ```
 
-   `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` and `GEMINI_API_KEY` are server secrets. Never prefix them with `NEXT_PUBLIC_` or commit them. Store the base64-encoded service-account JSON as a protected Vercel environment variable and in `.env.local` for local development.
+   `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64`, `OPENAI_API_KEY`, and `GEMINI_API_KEY` are server secrets. Never prefix them with `NEXT_PUBLIC_` or commit them. Store them as protected Vercel environment variables and in `.env.local` for local development. `AI_PROVIDER=auto` prefers OpenAI when `OPENAI_API_KEY` is set, then falls back to Gemini when only `GEMINI_API_KEY` is set. Set it to `openai` or `gemini` to select one provider explicitly. `OPENAI_MODEL` is optional; it defaults to `gpt-6.2-sol`.
 
 2. In **Authentication → Sign-in method**, enable **Email/Password** and **Google**. Add `localhost` and the Vercel production domain (for example, `studybuddy-btech-mvp.vercel.app`) under **Authorized domains**. New email/password accounts must verify their email before they can enter the workspace. Google accounts are verified by Google.
 
@@ -64,7 +67,7 @@ npm run dev
 
 Copy `.env.example` to `.env.local` for a local emulator-only setup, then run `firebase emulators:start` and `npm run dev`. The example uses the demo project ID and local Auth, Firestore, and Storage emulators; it does not need a service-account key. Without either emulator settings or a real Firebase project configuration, the landing page and demo preview remain available while protected routes return to sign-in.
 
-Set `GEMINI_API_KEY` to enable generated tutor answers. The API route verifies the Firebase session and reads only a file selected by that user from their private storage path. It retrieves relevant excerpts from text notes; a selected PDF is sent as an inline document to Gemini for document understanding. Tutor requests are capped per user and per server process. Without the key, the app explains that AI tutoring is offline.
+Set `OPENAI_API_KEY` or `GEMINI_API_KEY` to enable generated tutor answers. OpenAI is used automatically if both keys are present, unless `AI_PROVIDER` explicitly selects Gemini. Use an API key from the OpenAI API platform; ChatGPT subscriptions and API billing are separate. The API route verifies the Firebase session and reads only a file selected by that user from their private storage path. It retrieves relevant excerpts from text notes; a selected PDF is sent as an inline document to the selected AI provider for document understanding. Tutor requests are capped per user and per server process. Without a key, the app explains that AI tutoring is offline.
 
 The Courses page opens a full study workspace with topic navigation, per-topic saved chats, and course materials. Selecting a supported text file or PDF attaches that single source to the tutor. Opening a course file uses a separate browser tab so the chat stays available.
 
@@ -81,6 +84,9 @@ In Vercel, add these environment variables for **Production** (and Preview if de
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 - `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` (secret)
 - `BLOB_READ_WRITE_TOKEN` (secret; generated when you connect the private Vercel Blob store)
+- `AI_PROVIDER` (`auto`, `openai`, or `gemini`; defaults to `auto`)
+- `OPENAI_API_KEY` (optional secret; OpenAI is preferred in `auto` mode)
+- `OPENAI_MODEL` (optional; defaults to `gpt-6.2-sol`)
 - `GEMINI_API_KEY` (optional secret)
 
 Add the Vercel domain to Firebase Authentication's Authorized domains. Redeploy after saving the Firebase project configuration. For GitHub-connected deployments, pushing to `main` triggers the linked Vercel deployment.
