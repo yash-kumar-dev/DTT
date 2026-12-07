@@ -294,6 +294,7 @@ h1, h2 { letter-spacing: -.045em; }
 .study-tutor-error { padding: 10px 12px; border-radius: 10px; background: var(--peach); color: var(--ink); font-size: 11px; }
 .study-tutor-save-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: min(100%, 840px); margin: 0 auto 8px; }
 .study-tutor-inline-error { width: min(100%, 840px); margin: 0 auto 8px; }
+.study-tutor-send-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .study-tutor-composer-area { display: grid; gap: 8px; padding: 10px clamp(14px, 4vw, 38px) 14px; border-top: 1px solid var(--line); background: var(--card); }
 .study-tutor-followups { display: flex; gap: 6px; width: min(100%, 840px); margin: 0 auto; overflow-x: auto; }
 .study-tutor-followups .pill { flex: none; font-size: 9px; }

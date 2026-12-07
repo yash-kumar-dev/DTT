@@ -65,6 +65,7 @@ export function StudyTutor({
   const [historyError, setHistoryError] = useState('');
   const [fileError, setFileError] = useState('');
   const [saveError, setSaveError] = useState('');
+  const [failedQuestion, setFailedQuestion] = useState('');
   const [pendingTurn, setPendingTurn] = useState<PendingTurn | null>(null);
   const [retryingSave, setRetryingSave] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -101,6 +102,7 @@ export function StudyTutor({
     setConversations([]);
     setPrompt('');
     setError('');
+    setFailedQuestion('');
     setHistoryError('');
     setHistoryLoading(true);
     getSavedConversations(scope).then((rows) => { if (active) setConversations(rows); })
@@ -119,6 +121,7 @@ export function StudyTutor({
     setMessages([]);
     setPrompt('');
     setError('');
+    setFailedQuestion('');
     if (!pendingTurn) setSaveError('');
   }
 
@@ -134,6 +137,7 @@ export function StudyTutor({
       setMessages((data.messages ?? []).map((message: TutorMessage) => ({ role: message.role, content: message.content, source: message.source })));
       setPrompt('');
       setError('');
+      setFailedQuestion('');
     } catch (reason) {
       setHistoryError(reason instanceof Error ? reason.message : 'Could not open this saved chat.');
     } finally { setOpeningId(''); }
@@ -181,13 +185,23 @@ export function StudyTutor({
     }
   }
 
-  async function askTutor(question = prompt) {
+  async function askTutor(question = prompt, retryingQuestion = false) {
     const cleanQuestion = question.trim();
     if (!cleanQuestion || loading || pendingTurn) return;
     setError('');
     setSaveError('');
+    setFailedQuestion('');
+    if (!retryingQuestion) {
+      setMessages((previous) => [...previous, { role: 'user' as const, content: cleanQuestion }].slice(-80));
+    }
+    setPrompt('');
     setLoading(true);
     try {
+      const previousMessages = retryingQuestion
+        && messages[messages.length - 1]?.role === 'user'
+        && messages[messages.length - 1]?.content === cleanQuestion
+        ? messages.slice(0, -1)
+        : messages;
       const response = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -196,7 +210,7 @@ export function StudyTutor({
           subject: tutorSubject,
           level,
           mode,
-          history: messages.slice(-6).map(({ role, content }) => ({ role, content: content.slice(0, 1200) })),
+          history: previousMessages.slice(-6).map(({ role, content }) => ({ role, content: content.slice(0, 1200) })),
           ...(attachPrivateFile ? { fileId: activeSource?.fileId } : {}),
           ...(attachViewedText ? { sourceText: activeSource?.text?.slice(0, 15_000), sourceName: activeSource?.name } : {}),
         }),
@@ -205,10 +219,10 @@ export function StudyTutor({
       if (!response.ok) throw new Error(data.error || 'The tutor could not answer. Please try again.');
       const reply = String(data.reply || 'The tutor returned an empty answer. Try asking in a different way.');
       const answerSource = String(data.source || '');
-      setMessages((previous) => [...previous, { role: 'user' as const, content: cleanQuestion }, { role: 'assistant' as const, content: reply, source: answerSource }].slice(-80));
-      setPrompt('');
+      setMessages((previous) => [...previous, { role: 'assistant' as const, content: reply, source: answerSource }].slice(-80));
       await saveTurn({ question: cleanQuestion, answer: reply, answerSource, conversationId, scope, subject: tutorSubject, sourceName: activeSource?.name ?? '' });
     } catch (reason) {
+      setFailedQuestion(cleanQuestion);
       setError(reason instanceof Error ? reason.message : 'StudyBuddy AI is temporarily unavailable. Check your connection and retry.');
     } finally { setLoading(false); }
   }
@@ -271,7 +285,7 @@ export function StudyTutor({
       {activeSource&&<div className="study-tutor-context-note" role="status"><FileText size={14}/><span>{hasReadableSource?pdfFile(activeSource)?`Using your selected PDF: ${activeSource.name}`:`Using relevant passages from ${activeSource.name}`:pdfFile(activeSource)?'This PDF is local to this browser and cannot be sent to the tutor. Upload it to cloud storage to ask file-specific questions.':'The selected preview cannot be read by the tutor; you can still ask general questions.'}</span></div>}
       {visibleSaveError&&<div role="alert" className="study-tutor-error study-tutor-save-error"><span>{visibleSaveError}</span><button type="button" className="pill" disabled={retryingSave} onClick={()=>void retrySaveTurn()}>{retryingSave?<LoaderCircle size={14} className="study-tutor-spinner"/>:'Retry save'}</button></div>}
       {historyError&&<div role="alert" className="study-tutor-error study-tutor-inline-error">{historyError}</div>}
-      {error&&<div role="alert" className="study-tutor-error study-tutor-inline-error">{error}</div>}
+      {error&&<div role="alert" className="study-tutor-error study-tutor-inline-error study-tutor-send-error"><span>{error}</span>{failedQuestion&&<button type="button" className="pill" disabled={loading} onClick={()=>void askTutor(failedQuestion,true)}>{loading?<LoaderCircle size={14} className="study-tutor-spinner"/>:'Retry'}</button>}</div>}
       <div className="study-tutor-composer-area">
         {messages.length>0&&!loading&&<div className="study-tutor-followups">{suggestions.map((suggestion)=><button key={suggestion} type="button" className="pill" disabled={Boolean(pendingTurn)} onClick={()=>void askTutor(suggestion)}>{suggestion}</button>)}</div>}
         <form className="study-tutor-composer" onSubmit={(event)=>{event.preventDefault();void askTutor()}}>
