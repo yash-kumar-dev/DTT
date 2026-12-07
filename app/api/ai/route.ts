@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAdminBucket, getAdminDb, getVerifiedSession } from '@/lib/firebase/admin';
+import { getAdminDb, getVerifiedSession } from '@/lib/firebase/admin';
+import { readCourseFileBytes } from '@/lib/firebase/course-file-content';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -115,7 +116,7 @@ export async function POST(request: Request) {
       return jsonError('The tutor can currently read TXT, Markdown, CSV, and JSON files. Open PDF or Office files in Courses and ask about a text export.', 415);
     }
     let downloaded: Buffer;
-    try { [downloaded] = await getAdminBucket().file(file.storage_path).download(); }
+    try { downloaded = await readCourseFileBytes(user.uid, body.fileId, file); }
     catch { return jsonError('Could not read that private course file. Try again.', 500); }
     const text = downloaded.toString('utf8').slice(0, maxFileText);
     const relevant = retrieveRelevantText(text, prompt);

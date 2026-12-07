@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { BookOpen, FileText, UploadCloud, X, Trash2 } from 'lucide-react';
 import { Card, Progress } from '@/components/ui';
-import { CourseFileRecord, deleteCloudCourseFile, getCloudCourseStorageStatus, getCloudFileUrl, listCloudCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';
+import { CourseFileRecord, CourseFileStorageBackend, deleteCloudCourseFile, getCloudCourseStorageStatus, getCloudFileUrl, listCloudCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';
 import { deleteLocalCourseFile, getLocalCourseFile, listLocalCourseFiles, saveLocalCourseFile } from '@/lib/local-course-files';
 
 const courses = [
@@ -24,20 +24,22 @@ export function CourseResources() {
   const [error,setError]=useState('');
   const [uploadProgress,setUploadProgress]=useState<number|null>(null);
   const [busy,setBusy]=useState(false);
-  const [localOnly,setLocalOnly]=useState(false);
+  const [storageBackend,setStorageBackend]=useState<CourseFileStorageBackend>('firebase-storage');
+  const localOnly=storageBackend==='local';
   const [storageChecked,setStorageChecked]=useState(false);
 
   async function refreshCourseFiles(courseCode:string) {
-    const files=localOnly?await listLocalCourseFiles(courseCode):await listCloudCourseFiles(courseCode);
+    const localFiles=await listLocalCourseFiles(courseCode);
+    const files=localOnly?localFiles:[...await listCloudCourseFiles(courseCode),...localFiles];
     setUploads(previous=>({...previous,[courseCode]:files}));
   }
-  useEffect(()=>{let active=true;(async()=>{try{const cloudAvailable=await getCloudCourseStorageStatus();if(!active)return;setLocalOnly(!cloudAvailable);setStorageChecked(true);const rows=await Promise.all(courses.map(async item=>[item.code,cloudAvailable?await listCloudCourseFiles(item.code):await listLocalCourseFiles(item.code)] as const));if(active)setUploads(Object.fromEntries(rows))}catch(reason){if(active){setLocalOnly(true);setStorageChecked(true);setError(reason instanceof Error?reason.message:'Cloud storage is unavailable. Course files will stay on this device.')}}})();return()=>{active=false}},[]);
+  useEffect(()=>{let active=true;(async()=>{try{const backend=await getCloudCourseStorageStatus();if(!active)return;setStorageBackend(backend);setStorageChecked(true);const rows=await Promise.all(courses.map(async item=>[item.code,backend==='local'?await listLocalCourseFiles(item.code):[...await listCloudCourseFiles(item.code),...await listLocalCourseFiles(item.code)]] as const));if(active)setUploads(Object.fromEntries(rows))}catch(reason){if(active){setStorageBackend('local');setStorageChecked(true);setError(reason instanceof Error?reason.message:'Cloud sync is unavailable. Course files will stay on this device.')}}})();return()=>{active=false}},[]);
 
   async function openFile(file:CourseFileRecord,name:string) {
     setError('');
     try {
       let blob:Blob;
-      if(localOnly){const stored=await getLocalCourseFile(file.id);if(!stored)throw new Error('This local file is no longer available in this browser.');blob=stored.blob}
+      if(file.storage_backend==='local'){const stored=await getLocalCourseFile(file.id);if(!stored)throw new Error('This local file is no longer available in this browser.');blob=stored.blob}
       else{const url=await getCloudFileUrl(file.id);const response=await fetch(url);if(!response.ok)throw new Error('Could not download a private preview.');blob=await response.blob()}
       if(blob.type==='text/plain'||blob.type==='text/markdown'||blob.type==='text/csv'||blob.type==='application/json'||/\.(txt|md|csv|json)$/i.test(name)) { setViewer({name,text:await blob.text(),type:'text'});return; }
       const objectUrl=URL.createObjectURL(blob);
@@ -69,15 +71,16 @@ export function CourseResources() {
   async function removeFile(file:CourseFileRecord) {
     if(!course)return;
     setBusy(true);setError('');
-    try { if(localOnly)await deleteLocalCourseFile(file.id);else await deleteCloudCourseFile(file.id);await refreshCourseFiles(course.code); }
+    try { if(file.storage_backend==='local')await deleteLocalCourseFile(file.id);else await deleteCloudCourseFile(file.id);await refreshCourseFiles(course.code); }
     catch(reason) {setError(reason instanceof Error?reason.message:'Could not remove this file.');}
     finally {setBusy(false);}
   }
 
   const fileName=(file:CourseFileRecord)=>file.file_name;
   return <>{error&&!course&&<div role="alert" className="card" style={{padding:12,marginBottom:14,background:"var(--peach)"}}>{error}</div>}<div className="grid-auto">{courses.map(item=><Card key={item.code} style={{background:item.code==='MA101'?'var(--lav)':item.code==='PH102'?'var(--sky)':item.code==='EC103'?'var(--mint)':item.code==='CS104'?'var(--butter)':'var(--peach)'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="pill">📘 {item.code}</span><span className="pill">{item.load}</span></div><h3 style={{margin:'17px 0 4px'}}>{item.name}</h3><div className="muted">{item.credits} · {item.notes.length+(uploads[item.code]?.length||0)} resources</div><Progress value={item.progress} label="Semester progress"/><button className="btn btn-secondary" style={{width:'100%',marginTop:16}} onClick={()=>{setCourse(item);setError('')}}><BookOpen size={15}/> View resources</button></Card>)}</div>
-  {course&&<div role="dialog" aria-modal="true" aria-label={`${course.name} resources`} onClick={()=>!busy&&setCourse(null)} style={{position:'fixed',inset:0,zIndex:30,background:'rgba(16,14,31,.55)',display:'grid',placeItems:'center',padding:18}}><div className="card" onClick={event=>event.stopPropagation()} style={{width:'min(100%,640px)',maxHeight:'85vh',overflow:'auto',background:'var(--card)',padding:22}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}><div><span className="pill">📚 {course.code}</span><h2 style={{margin:'10px 0 0'}}>{course.name} · Notes & cheat sheets</h2></div><button className="pill" onClick={()=>setCourse(null)} aria-label="Close resources"><X size={18}/></button></div><p className="muted">Choose a source file to preview it, or add your own course materials. <strong>{localOnly?'Uploaded files stay on this device and will not sync until cloud storage is enabled.':'Files are private and synced to your account.'}</strong></p>
-    {localOnly&&<div role="status" className="card" style={{padding:12,marginBottom:12,background:'var(--butter)'}}>Firebase Cloud Storage is not connected yet. You can still upload and preview files in this browser; these files will not sync to other devices.</div>}
+  {course&&<div role="dialog" aria-modal="true" aria-label={`${course.name} resources`} onClick={()=>!busy&&setCourse(null)} style={{position:'fixed',inset:0,zIndex:30,background:'rgba(16,14,31,.55)',display:'grid',placeItems:'center',padding:18}}><div className="card" onClick={event=>event.stopPropagation()} style={{width:'min(100%,640px)',maxHeight:'85vh',overflow:'auto',background:'var(--card)',padding:22}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}><div><span className="pill">📚 {course.code}</span><h2 style={{margin:'10px 0 0'}}>{course.name} · Notes & cheat sheets</h2></div><button className="pill" onClick={()=>setCourse(null)} aria-label="Close resources"><X size={18}/></button></div><p className="muted">Choose a source file to preview it, or add your own course materials. <strong>{localOnly?'Uploaded files stay on this device and will not sync.':storageBackend==='firestore'?'Uploaded files are private and synced through your Firebase account.':'Files are private and synced to your account.'}</strong></p>
+    {storageBackend==='firestore'&&<div role="status" className="card" style={{padding:12,marginBottom:12,background:'var(--mint)'}}>Private cloud sync is active through Firebase Firestore. Files up to 4 MB sync across your devices.</div>}
+    {localOnly&&<div role="status" className="card" style={{padding:12,marginBottom:12,background:'var(--butter)'}}>Cloud sync is unavailable right now. You can still upload and preview files in this browser; these files will not sync to other devices.</div>}
     {error&&<div role="alert" className="card" style={{padding:12,marginBottom:12,background:'var(--peach)'}}>{error}</div>}
     <div style={{display:'grid',gap:9}}>{[...course.notes.map(name=>({name,demo:true as const})),...(uploads[course.code]||[]).map(file=>({name:fileName(file),file}))].map((item,index)=><div key={`${item.name}-${index}`} className="card" style={{padding:12,display:'flex',alignItems:'center',gap:10,boxShadow:'var(--shadow-sm)'}}><FileText size={18} color="var(--purple)"/><span style={{flex:1,fontWeight:700,overflowWrap:'anywhere'}}>{item.name}{'demo'in item&&<small className="muted"> · example file</small>}</span><button className="btn btn-secondary" onClick={()=>'file'in item&&item.file?void openFile(item.file,item.name):setViewer({name:item.name,text:`${course.name} · ${course.code}\n\nStudyBuddy example preview\n\nThis is a sample course resource. Upload your own notes or source file to preview the original content here.`,type:'text'})}>View file</button>{'file'in item&&item.file&&<button className="pill" disabled={busy} onClick={()=>void removeFile(item.file!)} aria-label={`Delete ${item.name}`}><Trash2 size={15}/></button>}</div>)}</div>
     <label className="card" style={{display:'grid',placeItems:'center',gap:8,padding:20,marginTop:14,borderStyle:'dashed',background:'var(--butter)',cursor:busy||!storageChecked?'wait':'pointer',opacity:busy||!storageChecked ? .75 : 1}}><UploadCloud size={22}/><strong>{busy?'Uploading…':!storageChecked?'Checking storage…':'Choose course files'}</strong><span className="muted">PDF, images, text, Word, or PowerPoint · maximum 4 MB each</span>{uploadProgress!==null&&<div style={{width:'100%',height:8,background:'var(--soft)',borderRadius:99,overflow:'hidden'}}><div style={{height:'100%',width:`${uploadProgress}%`,background:'var(--purple)',transition:'width .15s'}}/></div>}<input type="file" multiple disabled={busy||!storageChecked} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,.doc,.docx,.ppt,.pptx" style={{display:'none'}} onChange={event=>{void handleUpload(event.currentTarget.files);event.currentTarget.value=''}}/></label>

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { Timestamp, type DocumentData } from 'firebase-admin/firestore';
 import { getAdminBucket, getAdminDb, getVerifiedSession } from '@/lib/firebase/admin';
+import { COURSE_FILE_CHUNK_BYTES, readCourseFileBytes } from '@/lib/firebase/course-file-content';
 
 export const runtime = 'nodejs';
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
@@ -16,8 +17,9 @@ async function signedIn(request: Request) {
   return session ? { uid: session.uid } : null;
 }
 function asRecord(id: string, data: DocumentData) {
-  return { id, course_code:data.course_code, file_name:data.file_name, mime_type:data.mime_type, file_size:data.file_size, created_at:data.created_at instanceof Timestamp ? data.created_at.toDate().toISOString() : data.created_at };
+  return { id, course_code:data.course_code, file_name:data.file_name, mime_type:data.mime_type, file_size:data.file_size, created_at:data.created_at instanceof Timestamp ? data.created_at.toDate().toISOString() : data.created_at, storage_backend:data.storage_backend === 'firestore'?'firestore':'firebase-storage' };
 }
+class DuplicateCourseFileError extends Error {}
 
 export async function GET(request: Request) {
   const user = await signedIn(request);
@@ -27,17 +29,34 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (searchParams.get('status') === '1') {
-      try {
-        const [storageAvailable] = await getAdminBucket().exists();
-        return NextResponse.json({ storageAvailable });
-      } catch {
-        return NextResponse.json({ storageAvailable:false });
-      }
+      let storageAvailable = false;
+      try { [storageAvailable] = await getAdminBucket().exists(); } catch { /* Use the existing Firestore database as the cloud file backend. */ }
+      await db.collection(`users/${user.uid}/courseFiles`).limit(1).get();
+      return NextResponse.json({ storageAvailable:true, storageBackend:storageAvailable?'firebase-storage':'firestore' });
     }
     if (id) {
       const snapshot = await db.doc(`users/${user.uid}/courseFiles/${id}`).get();
       if (!snapshot.exists) return jsonError('File not found or you do not have access to it.', 404);
-      const storagePath = snapshot.get('storage_path') as string;
+      const metadata = snapshot.data()!;
+      if (metadata.storage_backend === 'firestore') {
+        if (searchParams.get('content') === '1') {
+          const contents = await readCourseFileBytes(user.uid, id, metadata);
+          const body = new ArrayBuffer(contents.length);
+          new Uint8Array(body).set(contents);
+          const filename = String(metadata.file_name ?? 'course-file').replace(/[\r\n"\\]/g, '_');
+          return new Response(body, { headers:{
+            'content-type':String(metadata.mime_type ?? 'application/octet-stream'),
+            'content-disposition':`inline; filename="${filename.replace(/[^\x20-\x7e]/g,'_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+            'content-length':String(contents.length),
+            'cache-control':'private, no-store',
+            'x-content-type-options':'nosniff',
+          } });
+        }
+        const contentUrl = new URL(request.url);
+        contentUrl.searchParams.set('content','1');
+        return NextResponse.json({ url:contentUrl.toString() });
+      }
+      const storagePath = metadata.storage_path as string;
       const [url] = await getAdminBucket().file(storagePath).getSignedUrl({ action:'read', expires:Date.now()+60_000 });
       return NextResponse.json({ url });
     }
@@ -69,18 +88,36 @@ export async function POST(request: Request) {
   const record = files.doc(uniqueKey);
   if ((await record.get()).exists) return jsonError('A file with that name already exists in this course.', 409);
   const storagePath = `users/${user.uid}/courses/${courseCode}/${randomUUID()}-${safeName}`;
+  let storageAvailable = false;
   try {
-    await getAdminBucket().file(storagePath).save(Buffer.from(await file.arrayBuffer()), { resumable:false, metadata:{ contentType:mimeType, metadata:{ ownerUid:user.uid, courseCode, recordId:record.id } } });
-    const data = { course_code:courseCode, file_name:file.name.slice(0,255), file_name_lowercase:file.name.toLocaleLowerCase(), mime_type:mimeType, file_size:file.size, storage_path:storagePath, created_at:Timestamp.now() };
-    try { await record.create(data); }
-    catch (error) {
-      await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
-      if (error && typeof error === 'object' && 'code' in error && (error.code === 6 || error.code === 'already-exists')) return jsonError('A file with that name already exists in this course.', 409);
-      throw error;
+    try { [storageAvailable] = await getAdminBucket().exists(); } catch { /* Firestore fallback keeps private cloud sync available without a Storage bucket. */ }
+    const contents = Buffer.from(await file.arrayBuffer());
+    const data = { course_code:courseCode, file_name:file.name.slice(0,255), file_name_lowercase:file.name.toLocaleLowerCase(), mime_type:mimeType, file_size:file.size, storage_backend:storageAvailable?'firebase-storage':'firestore', storage_path:storageAvailable?storagePath:null, created_at:Timestamp.now() };
+    if (storageAvailable) {
+      await getAdminBucket().file(storagePath).save(contents, { resumable:false, metadata:{ contentType:mimeType, metadata:{ ownerUid:user.uid, courseCode, recordId:record.id } } });
+      try { await record.create(data); }
+      catch (error) {
+        await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
+        if (error && typeof error === 'object' && 'code' in error && (error.code === 6 || error.code === 'already-exists')) return jsonError('A file with that name already exists in this course.', 409);
+        throw error;
+      }
+    } else {
+      await db.runTransaction(async transaction => {
+        const existing = await transaction.get(record);
+        if (existing.exists) throw new DuplicateCourseFileError();
+        transaction.create(record, data);
+        const chunks = Math.ceil(contents.length / COURSE_FILE_CHUNK_BYTES);
+        for (let index = 0; index < chunks; index++) {
+          const start = index * COURSE_FILE_CHUNK_BYTES;
+          const ref = record.collection('chunks').doc(String(index).padStart(4,'0'));
+          transaction.create(ref, { index, data:contents.subarray(start, Math.min(start + COURSE_FILE_CHUNK_BYTES, contents.length)) });
+        }
+      });
     }
     return NextResponse.json({ file:asRecord(record.id,data) }, { status:201 });
-  } catch {
-    await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
+  } catch (error) {
+    if (error instanceof DuplicateCourseFileError || (error && typeof error === 'object' && 'code' in error && (error.code === 6 || error.code === 'already-exists'))) return jsonError('A file with that name already exists in this course.', 409);
+    if (storageAvailable) await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
     return jsonError('Upload failed. Your file was not saved. Please retry.', 500);
   }
 }
@@ -94,8 +131,16 @@ export async function DELETE(request: Request) {
   const snapshot = await record.get();
   if (!snapshot.exists) return jsonError('File not found or you do not have access to it.', 404);
   try {
-    await getAdminBucket().file(snapshot.get('storage_path')).delete({ ignoreNotFound:true });
-    await record.delete();
+    if (snapshot.get('storage_backend') === 'firestore') {
+      const chunks = await record.collection('chunks').get();
+      const batch = getAdminDb().batch();
+      chunks.docs.forEach(chunk => batch.delete(chunk.ref));
+      batch.delete(record);
+      await batch.commit();
+    } else {
+      await getAdminBucket().file(snapshot.get('storage_path')).delete({ ignoreNotFound:true });
+      await record.delete();
+    }
     return NextResponse.json({ ok:true });
   } catch { return jsonError('Could not remove this file right now. Please retry.', 500); }
 }

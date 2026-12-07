@@ -5,13 +5,17 @@ export type CourseFileRecord = {
   mime_type: string;
   file_size: number;
   created_at: string;
+  storage_backend?: 'firebase-storage' | 'firestore' | 'local';
 };
 
-export async function getCloudCourseStorageStatus(): Promise<boolean> {
+export type CourseFileStorageBackend = 'firebase-storage' | 'firestore' | 'local';
+
+export async function getCloudCourseStorageStatus(): Promise<CourseFileStorageBackend> {
   const response = await fetch('/api/course-files?status=1', { cache:'no-store' });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not check course storage.');
-  return data.storageAvailable === true;
+  if (data.storageBackend === 'firebase-storage' || data.storageBackend === 'firestore') return data.storageBackend;
+  return 'local';
 }
 
 export async function listCloudCourseFiles(courseCode: string): Promise<CourseFileRecord[]> {

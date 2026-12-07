@@ -5,7 +5,7 @@ const DB_NAME = 'studybuddy-local-course-files';
 const STORE_NAME = 'files';
 
 function metadataOf(file: StoredCourseFile): CourseFileRecord {
-  return { id:file.id, course_code:file.course_code, file_name:file.file_name, mime_type:file.mime_type, file_size:file.file_size, created_at:file.created_at };
+  return { id:file.id, course_code:file.course_code, file_name:file.file_name, mime_type:file.mime_type, file_size:file.file_size, created_at:file.created_at, storage_backend:'local' };
 }
 
 function openDatabase(): Promise<IDBDatabase> {
