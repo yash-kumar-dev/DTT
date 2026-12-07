@@ -64,7 +64,9 @@ npm run dev
 
 Copy `.env.example` to `.env.local` for a local emulator-only setup, then run `firebase emulators:start` and `npm run dev`. The example uses the demo project ID and local Auth, Firestore, and Storage emulators; it does not need a service-account key. Without either emulator settings or a real Firebase project configuration, the landing page and demo preview remain available while protected routes return to sign-in.
 
-Set `GEMINI_API_KEY` to enable generated tutor answers. The API route verifies the Firebase session, loads only the selected file from that user's private Firestore/Storage path, extracts relevant text, and sends those excerpts with the question. Tutor requests are capped per user and per server process. Without the key, the app explains that AI tutoring is offline.
+Set `GEMINI_API_KEY` to enable generated tutor answers. The API route verifies the Firebase session and reads only a file selected by that user from their private storage path. It retrieves relevant excerpts from text notes; a selected PDF is sent as an inline document to Gemini for document understanding. Tutor requests are capped per user and per server process. Without the key, the app explains that AI tutoring is offline.
+
+The Courses page opens a full study workspace with topic navigation, per-topic saved chats, and course materials. Selecting a supported text file or PDF attaches that single source to the tutor. Opening a course file uses a separate browser tab so the chat stays available.
 
 Tutor conversations are stored under each signed-in user's `users/{uid}/tutorConversations` Firestore path. The server API verifies the Firebase session for listing, opening, saving, and deleting chats; Firestore client rules deny direct access. Study Room and material-viewer histories are kept in separate scopes, and the viewer only shows chats for the selected material. Each opened conversation loads its latest 80 messages.
 
