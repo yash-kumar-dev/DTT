@@ -66,6 +66,8 @@ Copy `.env.example` to `.env.local` for a local emulator-only setup, then run `f
 
 Set `GEMINI_API_KEY` to enable generated tutor answers. The API route verifies the Firebase session, loads only the selected file from that user's private Firestore/Storage path, extracts relevant text, and sends those excerpts with the question. Tutor requests are capped per user and per server process. Without the key, the app explains that AI tutoring is offline.
 
+Tutor conversations are stored under each signed-in user's `users/{uid}/tutorConversations` Firestore path. The server API verifies the Firebase session for listing, opening, saving, and deleting chats; Firestore client rules deny direct access. Study Room and material-viewer histories are kept in separate scopes, and the viewer only shows chats for the selected material. Each opened conversation loads its latest 80 messages.
+
 ## Vercel deployment
 
 In Vercel, add these environment variables for **Production** (and Preview if desired):

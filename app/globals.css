@@ -156,6 +156,14 @@ h1, h2 { letter-spacing: -.045em; }
 }
 .resource-preview-toggle-label { margin-left: 2px; }
 .study-tutor-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.study-tutor-history { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+.study-tutor-history details { flex: 1; min-width: 0; }
+.study-tutor-history summary { cursor: pointer; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); font-weight: 700; }
+.study-tutor-history-list { display: grid; gap: 6px; max-height: 160px; overflow: auto; margin-top: 7px; padding: 2px; }
+.study-tutor-history-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.study-tutor-history-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; }
+.study-tutor-history-open strong, .study-tutor-history-open small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study-tutor-history-open:disabled { cursor: wait; opacity: .6; }
 .study-tutor-messages {
   flex: 1;
   min-height: 150px;

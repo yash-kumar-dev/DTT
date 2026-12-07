@@ -34,6 +34,14 @@ service cloud.firestore {
         allow read: if owns(uid);
         allow write: if false;
       }
+
+      // Tutor conversations are read and written only through the session-verified server API.
+      match /tutorConversations/{conversationId} {
+        allow read, write: if false;
+        match /messages/{messageId} {
+          allow read, write: if false;
+        }
+      }
     }
   }
 }
