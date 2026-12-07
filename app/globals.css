@@ -256,6 +256,10 @@ h1, h2 { letter-spacing: -.045em; }
 .study-tutor-mobile-brand { display: none; }
 .study-tutor-saved-pill { flex: none; padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 9px; font-weight: 700; }
 .study-tutor-topbar-controls { display: flex; gap: 6px; }
+.study-tutor-close { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.study-tutor-close:hover:not(:disabled) { border-color: var(--purple); color: var(--purple); }
+.study-tutor-close:disabled { cursor: not-allowed; opacity: .5; }
+
 .study-tutor-mini-select { max-width: 132px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 10px; }
 .study-tutor-messages {
   display: flex;
@@ -304,6 +308,24 @@ h1, h2 { letter-spacing: -.045em; }
 .study-tutor-disclaimer { width: min(100%, 840px); margin: 0 auto; color: var(--muted); text-align: center; font-size: 9px; }
 .course-study-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: rgba(10, 12, 25, .68); }
 .course-study-backdrop .study-tutor-workspace { width: min(100%, 1500px); height: min(100%, 960px); min-height: 0; }
+.course-study-backdrop .study-tutor-workspace { grid-template-columns: 310px minmax(0, 1fr); }
+.course-study-side-heading { gap: 8px; padding: 2px 4px 12px; border-bottom: 1px solid var(--line); }
+.course-study-side-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.course-study-topics, .course-study-materials { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 78%, transparent); }
+.course-study-count { margin-left: auto; padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 9px; letter-spacing: 0; }
+.course-study-helper, .course-study-empty { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.course-study-topic { min-height: 34px; padding: 8px 9px; font-size: 11px; }
+.course-study-file-list { max-height: min(34vh, 340px); gap: 7px; }
+.course-study-file { gap: 5px; padding: 6px; border-color: var(--line); background: var(--card); }
+.course-study-file-select { gap: 8px; padding: 4px; }
+.course-study-file-icon { font-size: 17px; }
+.course-study-file-text strong { font-size: 10px; line-height: 1.4; }
+.course-study-file-text small { font-size: 9px; line-height: 1.35; }
+.course-study-file-actions { gap: 4px; }
+.course-study-file-open { padding: 6px 8px; font-size: 9px; }
+.course-study-file-delete { width: 29px; height: 29px; }
+.course-study-upload { min-height: 48px; padding: 10px; }
+
 .course-study-side-heading { display: grid; gap: 7px; padding: 2px 4px 10px; border-bottom: 1px solid var(--line); }
 .course-study-back-button { display: flex; align-items: center; gap: 6px; justify-self: start; margin-bottom: 2px; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; }
 .course-study-back-button:hover:not(:disabled) { color: var(--purple); }
@@ -345,13 +367,20 @@ h1, h2 { letter-spacing: -.045em; }
   .study-tutor-workspace { grid-template-columns: 220px minmax(0, 1fr); }
   .study-tutor-suggestions { grid-template-columns: 1fr; max-width: 400px; }
 }
+@media (max-width: 900px) {
+  .course-study-backdrop .study-tutor-workspace { grid-template-columns: 270px minmax(0, 1fr); }
+}
 @media (max-width: 680px) {
   .study-tutor-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0, 240px) minmax(0,1fr); height: min(84vh, 900px); min-height: 650px; }
+  .course-study-backdrop .study-tutor-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0, 34dvh) minmax(0,1fr); width: 100%; height: 100dvh; min-height: 0; }
   .study-tutor-sidebar { gap: 8px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .study-tutor-brand { display: none; }
   .study-tutor-history { margin-top: 0; padding-top: 8px; }
   .study-tutor-history-list { max-height: 95px; }
   .study-tutor-topbar { min-height: 55px; padding: 8px 10px; }
+  .study-tutor-topbar-controls { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .study-tutor-close { min-height: 32px; padding: 6px; }
+  .study-tutor-close span { display: none; }
   .study-tutor-mobile-brand { display: grid; flex: none; }
   .study-tutor-mini-select { max-width: 99px; padding: 6px; font-size: 9px; }
   .study-tutor-messages { gap: 19px; padding: 18px 13px; }

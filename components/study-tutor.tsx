@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FileText, LoaderCircle, MessageSquareText, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
+import { FileText, LoaderCircle, MessageSquareText, Plus, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { TutorMarkdown } from '@/components/tutor-markdown';
 
 type TutorMessage = { role: 'user' | 'assistant'; content: string; source?: string };
@@ -36,12 +36,16 @@ export function StudyTutor({
   allowFileSelection = false,
   conversationScope,
   sidebarContent,
+  onClose,
+  closeDisabled = false,
 }: {
   subject: string;
   source?: StudyTutorSource;
   allowFileSelection?: boolean;
   conversationScope?: string;
   sidebarContent?: ReactNode | ((disabled: boolean) => ReactNode);
+  onClose?: () => void;
+  closeDisabled?: boolean;
 }) {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<TutorMessage[]>([]);
@@ -249,7 +253,7 @@ export function StudyTutor({
     <main className="study-tutor-main">
       <header className="study-tutor-topbar">
         <div className="study-tutor-topbar-title"><span className="study-tutor-mobile-brand"><Sparkles size={16}/></span><div><strong>{subject}</strong><small>{activeSource?`Using ${activeSource.name}`:'Choose a topic or ask a question'}</small></div>{conversationId&&<span className="study-tutor-saved-pill">Saved</span>}</div>
-        <div className="study-tutor-topbar-controls"><label><span className="sr-only">Explanation level</span><select className="study-tutor-mini-select" value={level} onChange={(event)=>setLevel(event.target.value)} disabled={loading}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label><span className="sr-only">Tutor mode</span><select className="study-tutor-mini-select" value={mode} onChange={(event)=>setMode(event.target.value)} disabled={loading}><option value="explain">Step-by-step</option><option value="follow_up">Follow-up</option><option value="practice">Practice</option></select></label></div>
+        <div className="study-tutor-topbar-controls"><label><span className="sr-only">Explanation level</span><select className="study-tutor-mini-select" value={level} onChange={(event)=>setLevel(event.target.value)} disabled={loading}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label><label><span className="sr-only">Tutor mode</span><select className="study-tutor-mini-select" value={mode} onChange={(event)=>setMode(event.target.value)} disabled={loading}><option value="explain">Step-by-step</option><option value="follow_up">Follow-up</option><option value="practice">Practice</option></select></label>{onClose&&<button type="button" className="study-tutor-close" onClick={onClose} disabled={closeDisabled} aria-label="Close study room" title="Close study room and return to courses"><X size={16}/><span>Close room</span></button>}</div>
       </header>
 
       <div ref={messagesRef} className="study-tutor-messages" role="log" aria-live="polite" aria-relevant="additions text">
