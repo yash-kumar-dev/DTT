@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, FileText, LoaderCircle, MessageSquareText, Plus, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
+import { Check, FileText, LoaderCircle, MessageSquareText, Plus, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
 import { Card, Progress } from '@/components/ui';
 import { StudyTutor, type StudyTutorSource } from '@/components/study-tutor';
 import { CourseFileRecord, CourseFileStorageBackend, deleteCloudCourseFile, getCloudCourseStorageStatus, getCloudFileUrl, listCloudCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';

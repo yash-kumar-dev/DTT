@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, FileText, LoaderCircle, MessageSquareText, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
+import { FileText, LoaderCircle, MessageSquareText, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
 import { TutorMarkdown } from '@/components/tutor-markdown';
 
 type TutorMessage = { role: 'user' | 'assistant'; content: string; source?: string };
@@ -41,7 +41,7 @@ export function StudyTutor({
   source?: StudyTutorSource;
   allowFileSelection?: boolean;
   conversationScope?: string;
-  sidebarContent?: ReactNode;
+  sidebarContent?: ReactNode | ((disabled: boolean) => ReactNode);
 }) {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<TutorMessage[]>([]);
@@ -223,7 +223,7 @@ export function StudyTutor({
     <aside className="study-tutor-sidebar">
       <div className="study-tutor-brand"><span className="study-tutor-brand-icon"><Sparkles size={17}/></span><span><strong>StudyBuddy</strong><small>Study workspace</small></span></div>
       <button type="button" className="study-tutor-new-chat" onClick={startNewChat} disabled={loading || Boolean(openingId) || Boolean(pendingTurn)}><Plus size={16}/> New chat</button>
-      {sidebarContent}
+      {typeof sidebarContent === 'function' ? sidebarContent(loading || Boolean(openingId) || Boolean(pendingTurn)) : sidebarContent}
       {allowFileSelection&&<section className="study-tutor-sidebar-section">
         <div className="study-tutor-section-title"><FileText size={14}/> Add a course source</div>
         <select className="field study-tutor-sidebar-select" value={selectedFileId} onChange={(event)=>setSelectedFileId(event.target.value)} disabled={loading||Boolean(pendingTurn)}>
