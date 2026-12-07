@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { BookOpen, LoaderCircle, Send, Sparkles } from 'lucide-react';
+import { TutorMarkdown } from '@/components/tutor-markdown';
 
 type TutorMessage = { role: 'user' | 'assistant'; content: string; source?: string };
 export type StudyTutorSource = {
@@ -82,7 +83,7 @@ export function StudyTutor({ subject, source }: { subject: string; source?: Stud
       {messages.length === 0&&!loading&&<div className="study-tutor-empty"><BookOpen size={20} color="var(--purple)"/><strong>Your explanation will appear here</strong><span className="muted">Ask a question or choose a prompt below.</span></div>}
       {messages.map((message,index)=><article key={`${index}-${message.role}`} style={{alignSelf:message.role==='user'?'flex-end':'stretch',maxWidth:message.role==='user'?'90%':'100%',padding:11,borderRadius:12,background:message.role==='user'?'var(--lav)':'var(--soft)',whiteSpace:'pre-wrap',lineHeight:1.6,overflowWrap:'anywhere'}}>
         <strong style={{display:'block',fontSize:11,marginBottom:4}}>{message.role==='user'?'You':'✨ Tutor'}</strong>
-        {message.content}
+        {message.role==='assistant'?<TutorMarkdown content={message.content}/>:message.content}
         {message.role==='assistant'&&<small className="muted" style={{display:'block',marginTop:8}}>{message.source==='offline'?'AI is offline because the server AI key is not configured.':hasReadableSource?'Generated explanation based on relevant material excerpts. Verify details with your course notes.':'Generated study guidance. Verify important details with your course notes.'}</small>}
       </article>)}
       {loading&&<div className="study-tutor-thinking"><LoaderCircle size={17} className="study-tutor-spinner"/> StudyBuddy is working through it…</div>}
