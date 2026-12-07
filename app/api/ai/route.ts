@@ -3,7 +3,7 @@ import { getAdminDb, getVerifiedSession } from '@/lib/firebase/admin';
 import { readCourseFileBytes } from '@/lib/firebase/course-file-content';
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+export const maxDuration = 60;
 const maxPromptLength = 4000;
 const maxHistoryMessages = 6;
 const maxHistoryMessageLength = 1200;
@@ -158,13 +158,36 @@ export async function POST(request: Request) {
       }),
       signal: AbortSignal.timeout(25_000),
     });
-    if (response.status === 429) return jsonError('The AI service is busy. Wait a little and try again.', 429);
-    if (!response.ok) return jsonError('StudyBuddy AI is temporarily unavailable. Try again in a moment.', 502);
+    if (response.status === 429) {
+      console.warn('[StudyBuddy AI] Gemini rate or quota limit reached.');
+      return jsonError('Gemini is busy or its current quota has been reached. Try again later.', 429);
+    }
+    if (!response.ok) {
+      let providerStatus = 'unknown';
+      try {
+        const providerError = await response.json();
+        if (typeof providerError?.error?.status === 'string') providerStatus = providerError.error.status.slice(0, 80);
+      } catch { /* The provider response can be empty or non-JSON. */ }
+      console.error('[StudyBuddy AI] Gemini rejected the request.', { httpStatus: response.status, providerStatus });
+      if (response.status === 401 || response.status === 403) {
+        return jsonError('Gemini rejected the configured API key. Check the server-only GEMINI_API_KEY in Vercel, then redeploy.', 502);
+      }
+      return jsonError('StudyBuddy could not get an answer from Gemini. Try again in a moment.', 502);
+    }
     const data = await response.json();
     const reply = data.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? '').join('').trim();
     if (!reply) return jsonError('The tutor could not form an answer. Try rephrasing the question.', 502);
     return NextResponse.json({ reply, source: fileContext ? 'selected_file_and_generated_explanation' : 'generated_explanation' });
-  } catch {
-    return jsonError('StudyBuddy AI is temporarily unavailable. Check your connection and try again.', 502);
+  } catch (error) {
+    const name = error instanceof Error ? error.name : 'UnknownError';
+    const timeout = name === 'TimeoutError';
+    const cause = error && typeof error === 'object' && 'cause' in error ? error.cause : undefined;
+    const causeCode = cause && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string'
+      ? cause.code.slice(0, 40)
+      : undefined;
+    console.error('[StudyBuddy AI] Gemini request failed.', { errorName: name, causeCode, timeout });
+    return timeout
+      ? jsonError('Gemini took too long to answer. Try again; the tutor now allows more time for a reply.', 504)
+      : jsonError('StudyBuddy could not connect to Gemini from the server. Retry in a moment; if it continues, check the Vercel function logs.', 502);
   }
 }
