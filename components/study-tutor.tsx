@@ -38,6 +38,7 @@ export function StudyTutor({
   sidebarContent,
   onClose,
   closeDisabled = false,
+  showHistory = true,
 }: {
   subject: string;
   source?: StudyTutorSource;
@@ -46,6 +47,7 @@ export function StudyTutor({
   sidebarContent?: ReactNode | ((disabled: boolean) => ReactNode);
   onClose?: () => void;
   closeDisabled?: boolean;
+  showHistory?: boolean;
 }) {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<TutorMessage[]>([]);
@@ -237,7 +239,7 @@ export function StudyTutor({
         <small className="muted">Choose one of your text notes or PDFs to ground the tutor.</small>
         {fileError&&<small role="alert" className="study-tutor-error" style={{display:'block'}}>{fileError}</small>}
       </section>}
-      <section className="study-tutor-history">
+      {showHistory&&<section className="study-tutor-history">
         <div className="study-tutor-section-title"><MessageSquareText size={14}/> Recent chats <span className="muted">{conversations.length}</span></div>
         <div className="study-tutor-history-list">
           {historyLoading?<p className="muted study-tutor-sidebar-hint">Loading your saved chats…</p>:conversations.length===0?<p className="muted study-tutor-sidebar-hint">Chats for this topic will appear here.</p>:conversations.map((conversation)=><div className="study-tutor-history-row" key={conversation.id}>
@@ -247,7 +249,7 @@ export function StudyTutor({
             <button type="button" className="study-tutor-history-delete" disabled={loading||Boolean(deletingId)||Boolean(pendingTurn)} aria-label={`Delete ${conversation.title}`} onClick={()=>void deleteConversation(conversation.id)}>{deletingId===conversation.id?<LoaderCircle size={14} className="study-tutor-spinner"/>:<Trash2 size={14}/>}</button>
           </div>)}
         </div>
-      </section>
+      </section>}
     </aside>
 
     <main className="study-tutor-main">

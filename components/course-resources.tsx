@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, FileText, LoaderCircle, MessageSquareText, Plus, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
+import { BookOpen, Check, FileText, LoaderCircle, MessageSquareText, Plus, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
 import { Card, Progress } from '@/components/ui';
 import { StudyTutor, type StudyTutorSource } from '@/components/study-tutor';
 import { CourseFileRecord, CourseFileStorageBackend, deleteCloudCourseFile, getCloudCourseStorageStatus, getCloudFileUrl, listCloudCourseFiles, uploadCloudCourseFile } from '@/lib/course-files';
@@ -24,6 +24,7 @@ const isTutorMaterial = (file: Pick<CourseFileRecord,'file_name'|'mime_type'>) =
 export function CourseResources() {
   const [course,setCourse]=useState<Course|null>(null);
   const [selectedTopic,setSelectedTopic]=useState('');
+  const [sidebarView,setSidebarView]=useState<'chapters'|'chats'>('chapters');
   const [selectedSource,setSelectedSource]=useState<StudyTutorSource|null>(null);
   const [uploads,setUploads]=useState<Record<string,CourseFileRecord[]>>({});
   const [error,setError]=useState('');
@@ -132,18 +133,20 @@ export function CourseResources() {
 
   return <>
     {error&&!course&&<div role="alert" className="card" style={{padding:12,marginBottom:14,background:'var(--peach)'}}>{error}</div>}
-    <div className="grid-auto">{courses.map(item=><Card key={item.code} style={{background:item.code==='MA101'?'var(--lav)':item.code==='PH102'?'var(--sky)':item.code==='EC103'?'var(--mint)':item.code==='CS104'?'var(--butter)':'var(--peach)'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="pill">📘 {item.code}</span><span className="pill">{item.load}</span></div><h3 style={{margin:'17px 0 4px'}}>{item.name}</h3><div className="muted">{item.credits} · {item.notes.length+(uploads[item.code]?.length||0)} resources</div><Progress value={item.progress} label="Semester progress"/><button className="btn btn-secondary" style={{width:'100%',marginTop:16}} onClick={()=>{setCourse(item);setSelectedTopic(item.topics[0]);setSelectedSource(null);setError('')}}><MessageSquareText size={15}/> Open study room</button></Card>)}</div>
+    <div className="grid-auto">{courses.map(item=><Card key={item.code} style={{background:item.code==='MA101'?'var(--lav)':item.code==='PH102'?'var(--sky)':item.code==='EC103'?'var(--mint)':item.code==='CS104'?'var(--butter)':'var(--peach)'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span className="pill">📘 {item.code}</span><span className="pill">{item.load}</span></div><h3 style={{margin:'17px 0 4px'}}>{item.name}</h3><div className="muted">{item.credits} · {item.notes.length+(uploads[item.code]?.length||0)} resources</div><Progress value={item.progress} label="Semester progress"/><button className="btn btn-secondary" style={{width:'100%',marginTop:16}} onClick={()=>{setCourse(item);setSelectedTopic(item.topics[0]);setSelectedSource(null);setSidebarView('chapters');setError('')}}><MessageSquareText size={15}/> Open study room</button></Card>)}</div>
 
     {course&&<div className="course-study-backdrop" role="dialog" aria-modal="true" aria-label={`${course.name} study room`} onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)closeRoom()}}>
-      <StudyTutor subject={`${course.name} · ${selectedTopic}`} source={selectedSource??undefined} conversationScope={topicScope} onClose={closeRoom} closeDisabled={busy} sidebarContent={(chatDisabled)=><>
+      <StudyTutor subject={`${course.name} · ${selectedTopic}`} source={selectedSource??undefined} conversationScope={topicScope} onClose={closeRoom} closeDisabled={busy} showHistory={sidebarView==='chats'} sidebarContent={(chatDisabled)=><>
         <div className="course-study-side-heading"><button type="button" className="course-study-back-button" disabled={busy} onClick={closeRoom}><X size={15}/> All courses</button><span className="pill">{course.code}</span><strong>{course.name}</strong><small className="muted">{course.credits} · {course.load}</small><p>Choose a topic and optional material to guide your study chat.</p></div>
-        <section className="study-tutor-sidebar-section course-study-topics"><div className="study-tutor-section-title"><Sparkles size={14}/> Study topics <span className="course-study-count">{course.topics.length}</span></div><div className="course-study-topic-list">{course.topics.map(topic=><button key={topic} type="button" aria-pressed={topic===selectedTopic} disabled={busy||chatDisabled} className={`course-study-topic${topic===selectedTopic?' is-active':''}`} onClick={()=>setSelectedTopic(topic)}><span>{topic}</span>{topic===selectedTopic&&<Check size={14}/>}</button>)}</div></section>
-        <section className="study-tutor-sidebar-section course-study-materials"><div className="study-tutor-section-title"><FileText size={14}/> Course materials <span className="course-study-count">{resourceItems.length}</span></div><p className="course-study-helper">Select a material to use it in chat. Open ↗ to view it separately.</p>
-          {storageBackend==='vercel-blob'&&<small className="course-study-storage-note">Private files sync across your devices.</small>}
-          {storageBackend==='firestore'&&<small className="course-study-storage-note">Private files sync through your Firebase account.</small>}
-          {localOnly&&<small className="course-study-storage-note">Files stay in this browser and do not sync.</small>}
+        <nav className="course-study-sidebar-tabs" aria-label="Study room sidebar">
+          <button type="button" aria-pressed={sidebarView==='chapters'} className={sidebarView==='chapters'?'is-active':''} onClick={()=>setSidebarView('chapters')}><BookOpen size={14}/> Chapters</button>
+          <button type="button" aria-pressed={sidebarView==='chats'} className={sidebarView==='chats'?'is-active':''} onClick={()=>setSidebarView('chats')}><MessageSquareText size={14}/> Recent chats</button>
+        </nav>
+        {sidebarView==='chapters'&&<div className="course-study-sidebar-panel">
+        <section className="study-tutor-sidebar-section course-study-topics"><div className="study-tutor-section-title"><Sparkles size={14}/> Chapters <span className="course-study-count">{course.topics.length}</span></div><div className="course-study-topic-list">{course.topics.map(topic=><button key={topic} type="button" aria-pressed={topic===selectedTopic} disabled={busy||chatDisabled} className={`course-study-topic${topic===selectedTopic?' is-active':''}`} onClick={()=>setSelectedTopic(topic)}><span>{topic}</span>{topic===selectedTopic&&<Check size={14}/>}</button>)}</div></section>
+        <section className="course-study-materials"><div className="course-study-files-heading"><FileText size={14}/><strong>Files</strong><span className="course-study-count">{resourceItems.length}</span></div>
           {error&&<div role="alert" className="study-tutor-error course-study-error">{error}</div>}
-          {resourceItems.length===0?<p className="course-study-empty">No materials yet. Add a file below to get started.</p>:<div className="course-study-file-list">{resourceItems.map((item,index)=>{
+          {resourceItems.length===0?<p className="course-study-empty">No files yet. Add one below to get started.</p>:<div className="course-study-file-list">{resourceItems.map((item,index)=>{
             const file=item.file;
             const isSupported=file?isTutorMaterial(file):true;
             const active=file?selectedSource?.fileId===file.id:selectedSource?.name===item.name;
@@ -156,8 +159,8 @@ export function CourseResources() {
               {item.demo&&<button type="button" className="course-study-file-open" onClick={()=>openSampleInNewWindow(item.name)}>Open ↗</button>}
             </div>;
           })}</div>}
-          <label className="course-study-upload"><input type="file" multiple disabled={busy||!storageChecked} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,.doc,.docx,.ppt,.pptx" onChange={event=>{void handleUpload(event.currentTarget.files);event.currentTarget.value=''}}/><span className="course-study-upload-icon">{busy?<LoaderCircle size={17} className="study-tutor-spinner"/>:<Plus size={17}/>}</span><span><strong>{busy?'Uploading…':!storageChecked?'Checking storage…':'Add course material'}</strong><small>PDF, notes, images · max 4 MB</small></span><UploadCloud size={17}/>{uploadProgress!==null&&<span className="course-study-upload-progress" style={{width:`${uploadProgress}%`}}/>}</label>
-        </section>
+          <label className="course-study-upload"><input type="file" multiple disabled={busy||!storageChecked} accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,.doc,.docx,.ppt,.pptx" onChange={event=>{void handleUpload(event.currentTarget.files);event.currentTarget.value=''}}/><span className="course-study-upload-icon">{busy?<LoaderCircle size={17} className="study-tutor-spinner"/>:<Plus size={17}/>}</span><span><strong>{busy?'Uploading…':!storageChecked?'Checking storage…':'Add files'}</strong><small>PDF, notes, images · max 4 MB</small></span><UploadCloud size={17}/>{uploadProgress!==null&&<span className="course-study-upload-progress" style={{width:`${uploadProgress}%`}}/>}</label>
+        </section></div>}
       </>}/>
     </div>}
   </>;
