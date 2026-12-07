@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { del as deleteBlob, put as putBlob } from '@vercel/blob';
 import { Timestamp, type DocumentData } from 'firebase-admin/firestore';
 import { getAdminBucket, getAdminDb, getVerifiedSession } from '@/lib/firebase/admin';
 import { COURSE_FILE_CHUNK_BYTES, readCourseFileBytes } from '@/lib/firebase/course-file-content';
+import { getVercelBlobAuthOptions, isVercelBlobConfigured } from '@/lib/vercel-blob-auth';
 
 export const runtime = 'nodejs';
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
@@ -17,7 +19,8 @@ async function signedIn(request: Request) {
   return session ? { uid: session.uid } : null;
 }
 function asRecord(id: string, data: DocumentData) {
-  return { id, course_code:data.course_code, file_name:data.file_name, mime_type:data.mime_type, file_size:data.file_size, created_at:data.created_at instanceof Timestamp ? data.created_at.toDate().toISOString() : data.created_at, storage_backend:data.storage_backend === 'firestore'?'firestore':'firebase-storage' };
+  const storageBackend = data.storage_backend === 'firestore' ? 'firestore' : data.storage_backend === 'vercel-blob' ? 'vercel-blob' : 'firebase-storage';
+  return { id, course_code:data.course_code, file_name:data.file_name, mime_type:data.mime_type, file_size:data.file_size, created_at:data.created_at instanceof Timestamp ? data.created_at.toDate().toISOString() : data.created_at, storage_backend:storageBackend };
 }
 class DuplicateCourseFileError extends Error {}
 
@@ -29,16 +32,17 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (searchParams.get('status') === '1') {
-      let storageAvailable = false;
-      try { [storageAvailable] = await getAdminBucket().exists(); } catch { /* Use the existing Firestore database as the cloud file backend. */ }
+      const blobAvailable = isVercelBlobConfigured();
+      let firebaseStorageAvailable = false;
+      if (!blobAvailable) try { [firebaseStorageAvailable] = await getAdminBucket().exists(); } catch { /* Use Firestore if no remote object store is configured. */ }
       await db.collection(`users/${user.uid}/courseFiles`).limit(1).get();
-      return NextResponse.json({ storageAvailable:true, storageBackend:storageAvailable?'firebase-storage':'firestore' });
+      return NextResponse.json({ storageAvailable:true, storageBackend:blobAvailable?'vercel-blob':firebaseStorageAvailable?'firebase-storage':'firestore' });
     }
     if (id) {
       const snapshot = await db.doc(`users/${user.uid}/courseFiles/${id}`).get();
       if (!snapshot.exists) return jsonError('File not found or you do not have access to it.', 404);
       const metadata = snapshot.data()!;
-      if (metadata.storage_backend === 'firestore') {
+      if (metadata.storage_backend === 'firestore' || metadata.storage_backend === 'vercel-blob') {
         if (searchParams.get('content') === '1') {
           const contents = await readCourseFileBytes(user.uid, id, metadata);
           const body = new ArrayBuffer(contents.length);
@@ -88,20 +92,15 @@ export async function POST(request: Request) {
   const record = files.doc(uniqueKey);
   if ((await record.get()).exists) return jsonError('A file with that name already exists in this course.', 409);
   const storagePath = `users/${user.uid}/courses/${courseCode}/${randomUUID()}-${safeName}`;
-  let storageAvailable = false;
+  const blobAvailable = isVercelBlobConfigured();
+  let firebaseStorageAvailable = false;
+  let uploadedBlobPath: string | undefined;
   try {
-    try { [storageAvailable] = await getAdminBucket().exists(); } catch { /* Firestore fallback keeps private cloud sync available without a Storage bucket. */ }
+    if (!blobAvailable) try { [firebaseStorageAvailable] = await getAdminBucket().exists(); } catch { /* Firestore fallback keeps private cloud sync available without object storage. */ }
+    const storageBackend = blobAvailable?'vercel-blob':firebaseStorageAvailable?'firebase-storage':'firestore';
     const contents = Buffer.from(await file.arrayBuffer());
-    const data = { course_code:courseCode, file_name:file.name.slice(0,255), file_name_lowercase:file.name.toLocaleLowerCase(), mime_type:mimeType, file_size:file.size, storage_backend:storageAvailable?'firebase-storage':'firestore', storage_path:storageAvailable?storagePath:null, created_at:Timestamp.now() };
-    if (storageAvailable) {
-      await getAdminBucket().file(storagePath).save(contents, { resumable:false, metadata:{ contentType:mimeType, metadata:{ ownerUid:user.uid, courseCode, recordId:record.id } } });
-      try { await record.create(data); }
-      catch (error) {
-        await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
-        if (error && typeof error === 'object' && 'code' in error && (error.code === 6 || error.code === 'already-exists')) return jsonError('A file with that name already exists in this course.', 409);
-        throw error;
-      }
-    } else {
+    const data = { course_code:courseCode, file_name:file.name.slice(0,255), file_name_lowercase:file.name.toLocaleLowerCase(), mime_type:mimeType, file_size:file.size, storage_backend:storageBackend, storage_path:storageBackend==='firestore'?null:storagePath, created_at:Timestamp.now() };
+    if (storageBackend === 'firestore') {
       await db.runTransaction(async transaction => {
         const existing = await transaction.get(record);
         if (existing.exists) throw new DuplicateCourseFileError();
@@ -113,11 +112,21 @@ export async function POST(request: Request) {
           transaction.create(ref, { index, data:contents.subarray(start, Math.min(start + COURSE_FILE_CHUNK_BYTES, contents.length)) });
         }
       });
+    } else {
+      if (storageBackend === 'vercel-blob') {
+        const blob = await putBlob(storagePath, file, { access:'private', contentType:mimeType, ...getVercelBlobAuthOptions() });
+        uploadedBlobPath = blob.pathname;
+        data.storage_path = blob.pathname;
+      } else {
+        await getAdminBucket().file(storagePath).save(contents, { resumable:false, metadata:{ contentType:mimeType, metadata:{ ownerUid:user.uid, courseCode, recordId:record.id } } });
+      }
+      await record.create(data);
     }
     return NextResponse.json({ file:asRecord(record.id,data) }, { status:201 });
   } catch (error) {
+    if (uploadedBlobPath) await deleteBlob(uploadedBlobPath, getVercelBlobAuthOptions()).catch(()=>{});
+    else if (firebaseStorageAvailable) await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
     if (error instanceof DuplicateCourseFileError || (error && typeof error === 'object' && 'code' in error && (error.code === 6 || error.code === 'already-exists'))) return jsonError('A file with that name already exists in this course.', 409);
-    if (storageAvailable) await getAdminBucket().file(storagePath).delete({ ignoreNotFound:true }).catch(()=>{});
     return jsonError('Upload failed. Your file was not saved. Please retry.', 500);
   }
 }
@@ -137,6 +146,9 @@ export async function DELETE(request: Request) {
       chunks.docs.forEach(chunk => batch.delete(chunk.ref));
       batch.delete(record);
       await batch.commit();
+    } else if (snapshot.get('storage_backend') === 'vercel-blob') {
+      await deleteBlob(snapshot.get('storage_path') as string, getVercelBlobAuthOptions());
+      await record.delete();
     } else {
       await getAdminBucket().file(snapshot.get('storage_path')).delete({ ignoreNotFound:true });
       await record.delete();

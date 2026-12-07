@@ -20,9 +20,15 @@ StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud F
 
 2. In **Authentication → Sign-in method**, enable **Email/Password** and **Google**. Add `localhost` and the Vercel production domain (for example, `studybuddy-btech-mvp.vercel.app`) under **Authorized domains**. New email/password accounts must verify their email before they can enter the workspace. Google accounts are verified by Google.
 
-3. Create a Cloud Firestore database. A Cloud Storage bucket is optional: new default buckets use the `PROJECT_ID.firebasestorage.app` name and require the **Blaze pay-as-you-go plan**. Google lists no-cost usage in select US regions, but storage/egress outside those tiers can incur charges; review the [current Firebase Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) and [location details](https://firebase.google.com/docs/storage/locations) before enabling billing. Choose locations carefully because they cannot be changed after provisioning.
+3. Create a Cloud Firestore database. For shared course files on Vercel, create and connect a **private** Vercel Blob store from the linked repository:
 
-   Course uploads use Firebase Cloud Storage when a bucket exists. Otherwise, the server privately stores each file as 512 KiB chunks under that user's Firestore course-file record, which keeps uploads synced across devices without a Storage bucket. The current per-file limit is 4 MB. Firestore's free quota is finite (including 1 GiB of stored data and daily read/write limits); monitor usage and review [Firestore billing](https://firebase.google.com/docs/firestore/pricing). Previously uploaded IndexedDB files remain on their original browser and can still be viewed or removed there; they are not automatically migrated.
+   ```bash
+   npx vercel blob create-store studybuddy-course-files --access private --yes
+   ```
+
+   The store connection adds `BLOB_READ_WRITE_TOKEN` to Vercel environments; keep it secret. Course-file bytes use private Vercel Blob, while owner/course/file metadata stays in Firestore. If Blob credentials are unavailable, the app uses Firebase Cloud Storage if its bucket exists, then falls back to private Firestore chunks. Each file is limited to 4 MB. Firestore's free quota is finite (including 1 GiB of stored data and daily read/write limits); monitor usage and review [Firestore billing](https://firebase.google.com/docs/firestore/pricing). Vercel Blob usage also has plan limits; review [Vercel Blob pricing](https://vercel.com/docs/vercel-blob/pricing). Previously uploaded IndexedDB files remain on their original browser and can still be viewed or removed there; they are not automatically migrated.
+
+   A Firebase Cloud Storage bucket is optional. New default buckets use the `PROJECT_ID.firebasestorage.app` name and require the **Blaze pay-as-you-go plan**. Google lists no-cost usage in select US regions, but storage/egress outside those tiers can incur charges; review the [current Firebase Storage billing requirements](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) and [location details](https://firebase.google.com/docs/storage/locations) before enabling billing. Choose locations carefully because they cannot be changed after provisioning.
 
 4. Create a dedicated Google Cloud service account for the server-side Admin SDK. Grant only the Firebase Authentication, Firestore, and (if enabled) Storage permissions the app requires. Store its base64-encoded JSON key as `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` in `.env.local` and Vercel. Do not paste this key into chat or commit it.
 
@@ -35,7 +41,7 @@ StudyBuddy is a Next.js student workspace using Firebase Authentication, Cloud F
    firebase deploy --only firestore:rules,firestore:indexes
    ```
 
-   Select the project created above when prompted. `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and `storage.rules` define the project configuration. The Firestore rules scope each user's profile, courses, schedule, and tasks to their Firebase UID. Course-file metadata and private file chunks are server-managed; clients cannot read or write those chunks directly. If you create a Storage bucket, deploy its rules separately with `firebase deploy --only storage`.
+   Select the project created above when prompted. `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and `storage.rules` define the Firebase project configuration. The Firestore rules scope each user's profile, courses, schedule, and tasks to their Firebase UID. Course-file metadata and fallback chunks are server-managed; clients cannot read or write those chunks directly. If you create a Firebase Storage bucket, deploy its rules separately with `firebase deploy --only storage`.
 
 ## Authentication and email
 
@@ -70,6 +76,7 @@ In Vercel, add these environment variables for **Production** (and Preview if de
 - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 - `FIREBASE_SERVICE_ACCOUNT_JSON_BASE64` (secret)
+- `BLOB_READ_WRITE_TOKEN` (secret; generated when you connect the private Vercel Blob store)
 - `GEMINI_API_KEY` (optional secret)
 
 Add the Vercel domain to Firebase Authentication's Authorized domains. Redeploy after saving the Firebase project configuration. For GitHub-connected deployments, pushing to `main` triggers the linked Vercel deployment.
