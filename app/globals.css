@@ -131,3 +131,79 @@ h1, h2 { letter-spacing: -.045em; }
   main section > .grid-auto { grid-template-columns: 1fr !important; }
   body > main > section { grid-template-columns: 1fr !important; }
 }
+
+.resource-preview-shell,
+.resource-preview-shell:hover,
+.study-tutor-panel,
+.study-tutor-panel:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+}
+.resource-preview-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr);
+  gap: 14px;
+  overflow: hidden;
+}
+.resource-preview-document {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.resource-preview-toggle-label { margin-left: 2px; }
+.study-tutor-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.study-tutor-messages {
+  flex: 1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 2px 4px 2px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.study-tutor-empty {
+  flex: 1;
+  min-height: 138px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  padding: 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-align: center;
+}
+.study-tutor-thinking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lav);
+  color: var(--ink);
+}
+.study-tutor-spinner { animation: study-tutor-spin 1s linear infinite; }
+.study-tutor-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.study-tutor-error { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--peach); color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@keyframes study-tutor-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .resource-preview-layout { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .resource-preview-document { min-height: 42vh; }
+  .resource-preview-layout > .study-tutor-panel { min-height: 42vh; }
+  .study-tutor-messages { min-height: 110px; }
+}
+@media (max-width: 720px) {
+  .resource-preview-toggle-label { display: none; }
+  .resource-preview-shell { padding: 10px !important; }
+  .resource-preview-layout { gap: 10px; }
+  .resource-preview-document { min-height: 35vh; }
+  .resource-preview-layout > .study-tutor-panel { min-height: 45vh; }
+}
