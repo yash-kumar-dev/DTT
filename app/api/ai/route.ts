@@ -156,7 +156,7 @@ export async function POST(request: Request) {
         contents,
         generationConfig: { maxOutputTokens: 1400, temperature: 0.35 },
       }),
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(55_000),
     });
     if (response.status === 429) {
       console.warn('[StudyBuddy AI] Gemini rate or quota limit reached.');
