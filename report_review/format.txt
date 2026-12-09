@@ -1,0 +1,36 @@
+SOURCE: C:\Users\yash8\Downloads\Project report format DTT.docx
+SECTIONS: 1
+PARAGRAPHS: 25
+TABLES: 1
+INLINE_SHAPES: 0
+SECTION 1: page=8.50x11.00in margins=0.80,0.90,0.80,0.90in
+
+--- BODY PARAGRAPHS ---
+P1 [Normal]: PROJECT REPORT
+P2 [Normal]: Design Thinking Technology
+P4 [Normal]: Project Title: [Name of the Application]
+P5 [Normal]: Submitted by: [Student Name(s) and Roll Number(s)]
+P6 [Normal]: Programme / Branch: [Programme]
+P7 [Normal]: Course: Design Thinking Technology
+P8 [Normal]: Faculty / Mentor: [Name]
+P9 [Normal]: Department: [Department Name]
+P10 [Normal]: Institution: [Institution Name]
+P11 [Normal]: Academic Year / Semester: [Year / Semester]
+P12 [Normal]: Submission Date: [DD Month YYYY]
+P22 [Normal]: TABLE OF CONTENTS
+P23 [Normal]: Design Thinking Technology
+
+--- TABLES ---
+TABLE 1: 10 rows x 3 cols
+S. No. | Contents | Page No.
+1 | Introduction | 
+2 | Problem Statement | 
+3 | Objectives | 
+4 | Design Thinking Process | 
+5 | App Design and Development | 
+6 | App Screenshots | 
+7 | Testing and Results | 
+8 | Conclusion | 
+9 | References | 
+
+--- HEADERS / FOOTERS ---

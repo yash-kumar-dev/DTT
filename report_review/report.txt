@@ -1,0 +1,361 @@
+SOURCE: C:\Users\yash8\Downloads\report dt.docx
+SECTIONS: 1
+PARAGRAPHS: 290
+TABLES: 9
+INLINE_SHAPES: 9
+SECTION 1: page=8.50x11.00in margins=0.65,0.75,0.65,0.75in
+
+--- BODY PARAGRAPHS ---
+P1 [Normal]: 
+
+STUDYBUDDY
+P2 [Normal]: DESIGN THINKING REPORT
+A detailed guide to understanding and using each screen of the StudyBuddy website
+
+
+Prepared with reference to the six supplied website screenshots
+P3 [Normal]: 
+
+Branch : Ece tigers
+Subject: Design thinking
+
+
+P5 [Heading 1]: Contents
+P6 [List Bullet]: 1. Introduction
+P7 [List Bullet]: 2. Common Navigation and Layout
+P8 [List Bullet]: 3. Today Dashboard
+P9 [List Bullet]: 4. Study Room
+P10 [List Bullet]: 5. Courses
+P11 [List Bullet]: 6. Peer Mentors
+P12 [List Bullet]: 7. Opportunities
+P13 [List Bullet]: 8. Profile & Settings
+P14 [List Bullet]: 9. Suggested Daily Workflow
+P15 [List Bullet]: 10. Important Notes and Limitations
+P17 [Heading 1]: 1. Introduction
+P18 [Normal]: StudyBuddy is presented in the supplied screenshots as a student-focused study management website. Its interface brings together daily planning, focused study, course tracking, peer support, opportunity discovery and account settings. This guide explains what is visible on each screen, why the screen is useful, and how a student would normally use the controls shown.
+P19 [Normal]: The descriptions below are based on the supplied screenshots. Where a control is visible but its actual working behaviour cannot be confirmed from a still image, the guide explains the intended or apparent use rather than claiming that the feature has been tested.
+P20 [Heading 1]: 2. Common Navigation and Layout
+P21 [Normal]: All six screenshots show a consistent left-side navigation panel. It acts as the main menu and provides access to the major areas of the website.
+P22 [List Bullet]: Today – opens the daily dashboard, timetable and priority overview.
+P23 [List Bullet]: Tasks – provides access to task-related work; the supplied screenshots show the menu item but not a separate Tasks screen.
+P24 [List Bullet]: Study room – opens the focused study area and timer.
+P25 [List Bullet]: Quizzes – provides access to quiz-related learning; its detailed screen is not included in the supplied screenshots.
+P26 [List Bullet]: Courses – displays the student's subjects and their progress.
+P27 [List Bullet]: Peer mentors – helps students find and request help from listed mentors.
+P28 [List Bullet]: Opportunities – displays events, hackathons, internships and other opportunities.
+P29 [List Bullet]: Profile & settings – provides personal academic details and account settings.
+P30 [List Bullet]: Sign out – is the visible option for leaving the account.
+P31 [Normal]: To move between sections, select the corresponding item in the left navigation panel. The main content area changes to show the selected section. The same navigation layout makes it easier to learn the website because the menu remains consistent.
+P32 [Heading 1]: 3. Today Dashboard
+P34 [Normal]: Figure 1. 3. Today Dashboard — supplied website screenshot.
+P35 [Heading 2]: What this screen is for
+P36 [Normal]: The Today screen is the main landing page. It gives the student a quick view of the day's study plan, timetable, completion progress and important priorities.
+P37 [Heading 2]: What can be seen in the picture
+P38 [List Bullet]: A date and calendar area for viewing the current day and navigating dates.
+P39 [List Bullet]: A smart timetable showing planned study or class blocks. The example visible in the screenshot includes CTPS: Recursion & Binary Trees.
+P40 [List Bullet]: A focus-block completion indicator showing 4/6 completed.
+P41 [List Bullet]: A daily rhythm progress indicator showing approximately 68% in the supplied screenshot.
+P42 [List Bullet]: A Top Priorities area that highlights tasks or activities that should receive attention.
+P43 [Heading 2]: How to use it step by step
+P44 [List Number]: Open the Today item from the left navigation panel.
+P45 [List Number]: Check the date at the top and confirm that the displayed day is the day you want to plan.
+P46 [List Number]: Review the timetable from top to bottom to understand the sequence of classes and study sessions.
+P47 [List Number]: Identify unfinished focus blocks. In the example, 4 out of 6 blocks are marked complete, so two remain.
+P48 [List Number]: Look at the daily rhythm percentage as a quick progress indicator; use it as a guide rather than as a grade.
+P49 [List Number]: Read the Top Priorities section and begin with the most urgent or important item.
+P50 [List Number]: Return to this dashboard during the day to review progress and decide what to do next.
+P51 [Heading 2]: Practical tip
+P52 [Normal]: A useful habit is to check this page at the beginning of the day, after lunch and before ending the study session. This helps keep the plan visible and makes it easier to notice unfinished work.
+P53 [Heading 2]: What the screenshot does not confirm
+P54 [Normal]: The screenshot shows the displayed progress values, but it does not establish how the website calculates them or whether the values update automatically.
+P56 [Heading 1]: 4. Study Room
+P58 [Normal]: Figure 2. 4. Study Room — supplied website screenshot.
+P59 [Heading 2]: What this screen is for
+P60 [Normal]: The Study Room is designed as a dedicated space for concentrated learning. The screenshot shows a 50:00 focus timer, a New chat option, a subject/topic context and an AI study-partner prompt.
+P61 [Heading 2]: What can be seen in the picture
+P62 [List Bullet]: A focus timer displaying 50:00, suggesting a 50-minute study session.
+P63 [List Bullet]: A New chat control for starting a fresh study conversation.
+P64 [List Bullet]: A subject and topic context showing Engineering Mathematics (MA101) and Eigenvalues.
+P65 [List Bullet]: An AI study partner prompt asking what the student is learning today.
+P66 [List Bullet]: Focus-session controls in the study area.
+P67 [Heading 2]: How to use it step by step
+P68 [List Number]: Choose Study room from the left navigation panel.
+P69 [List Number]: Check the subject and topic shown in the study area. The example is Engineering Mathematics (MA101), topic Eigenvalues.
+P70 [List Number]: Use the New chat option when you want to begin a separate discussion rather than continue an earlier one.
+P71 [List Number]: Enter a clear learning question in the study-partner area. For example: 'Explain eigenvalues step by step with a simple 2 × 2 matrix example.'
+P72 [List Number]: Ask follow-up questions if a concept is unclear. You can request definitions, worked examples, practice questions or a short revision summary.
+P73 [List Number]: Use the 50-minute timer as a focused work period. Keep distractions away while studying.
+P74 [List Number]: When the session ends, take a short break and review what you learned before beginning another session.
+P75 [Heading 2]: Practical tip
+P76 [Normal]: A strong study prompt names the subject, topic and type of help required. For example: 'I understand the definition of eigenvalues, but I am confused about finding them using the characteristic equation. Show each calculation.'
+P78 [Heading 1]: 5. Courses
+P80 [Normal]: Figure 3. 5. Courses — supplied website screenshot.
+P81 [Heading 2]: What this screen is for
+P82 [Normal]: The Courses screen organizes the student's subjects into separate cards. Each card provides a quick overview of subject progress and learning resources.
+P83 [Heading 2]: What can be seen in the picture
+P84 [List Bullet]: Engineering Mathematics – progress shown as approximately 72%.
+P85 [List Bullet]: Applied Physics – progress shown as approximately 64%.
+P86 [List Bullet]: BEEE – progress shown as approximately 78%.
+P87 [List Bullet]: CTPS – progress shown as approximately 68%.
+P88 [List Bullet]: EVS – progress shown as approximately 90%.
+P89 [List Bullet]: The cards also show short workload or study-style labels, credits/resources and an Open study room action.
+P90 [Heading 2]: How to use it step by step
+P91 [List Number]: Select Courses from the left navigation panel.
+P92 [List Number]: Scan all subject cards and identify the subject with the lowest displayed progress.
+P93 [List Number]: Read the short workload or study-style label to understand the kind of work associated with that subject.
+P94 [List Number]: Select Open study room on the subject you want to study, if that control is active in the website.
+P95 [List Number]: Use the subject-specific study area to work on a chapter, solve problems or revise notes.
+P96 [List Number]: Return to Courses after studying and check whether the progress indicator has changed.
+P97 [Heading 2]: Practical tip
+P98 [Normal]: Use the progress bars to decide where to spend extra time, but do not rely on the percentage alone. Also consider upcoming tests, assignments, practicals and topics you personally find difficult.
+P99 [Heading 2]: What the screenshot does not confirm
+P100 [Normal]: The percentages are the values visible in the screenshot. The screenshot does not explain the formula behind them or confirm whether they are manually entered, calculated from completed tasks or linked to a learning platform.
+P102 [Heading 1]: 6. Peer Mentors
+P104 [Normal]: Figure 4. 6. Peer Mentors — supplied website screenshot.
+P105 [Heading 2]: What this screen is for
+P106 [Normal]: The Peer Mentors screen is intended to help students find academic support from other students. It includes a search field, subject-related filters and mentor profile cards.
+P107 [Heading 2]: What can be seen in the picture
+P108 [List Bullet]: A search field for finding mentors.
+P109 [List Bullet]: Filters including Math & Physics, CTPS/Coding, BEEE and Exam prep.
+P110 [List Bullet]: Sarah Chen – Year 3 ECE, rating 4.9, verified, with a next-available time shown as today at 5:30 PM.
+P111 [List Bullet]: Arjun Kumar – Year 4 CSE, rating 4.8, verified, with a next-available time shown as tomorrow at 3:00 PM.
+P112 [List Bullet]: Priya Menon – Year 3 ECE, rating 5.0, verified, with a next-available time shown as Friday at 4:00 PM.
+P113 [List Bullet]: A Request 30 minutes action on the mentor cards.
+P114 [Heading 2]: How to use it step by step
+P115 [List Number]: Open Peer mentors from the navigation panel.
+P116 [List Number]: Use the search field if you already know a mentor's name or want to search for a subject.
+P117 [List Number]: Choose the filter that matches the help you need, such as Math & Physics for a mathematics topic or CTPS/Coding for programming help.
+P118 [List Number]: Compare the mentor cards by subject relevance, year, verification label, rating and displayed availability.
+P119 [List Number]: Choose a mentor whose listed subject area matches your difficulty.
+P120 [List Number]: Select Request 30 minutes if you want to request a session and the control is functional.
+P121 [List Number]: Before the session, prepare the exact question, topic or exercise you want help with.
+P122 [Heading 2]: Practical tip
+P123 [Normal]: Make the most of a short mentoring session by sharing the topic in advance, bringing your attempted solution and listing two or three specific doubts.
+P124 [Heading 2]: What the screenshot does not confirm
+P125 [Normal]: The screenshot displays mentor names, ratings and availability, but it does not verify the real identity of the people or confirm that a booking system is connected. Check the actual site before relying on a time slot.
+P126 [Normal]: 7. Opportunities
+P128 [Normal]: Figure 5. 7. Opportunities — supplied website screenshot.
+P129 [Heading 2]: What this screen is for
+P130 [Normal]: The Opportunities screen collects student-oriented activities such as hackathons, internships and research opportunities. Search and filter controls help narrow the displayed list.
+P131 [Heading 2]: What can be seen in the picture
+P132 [List Bullet]: A featured area highlighting Smart India Hackathon and Flipkart GRID.
+P133 [List Bullet]: A search field for finding opportunities.
+P134 [List Bullet]: Filters such as All, Hackathons, Internships, Saved, India-wide, Hyderabad, Bengaluru and Remote.
+P135 [List Bullet]: Smart India Hackathon, with a prize-pool figure of ₹1,00,000 shown in the screenshot.
+P136 [List Bullet]: Flipkart GRID, described as an internship opportunity.
+P137 [List Bullet]: ETHIndia Student Track, with builder grants mentioned.
+P138 [List Bullet]: Summer Research Internship, with ₹25,000/month shown.
+P139 [List Bullet]: Star/save controls on opportunity cards.
+P140 [Heading 2]: How to use it step by step
+P141 [List Number]: Select Opportunities from the navigation panel.
+P142 [List Number]: Use the category filters to show the type of opportunity you are interested in, such as Hackathons or Internships.
+P143 [List Number]: Use location filters such as Hyderabad, Bengaluru, India-wide or Remote to narrow the results.
+P144 [List Number]: Enter keywords in the search field to look for a particular event, company, subject or programme.
+P145 [List Number]: Read the opportunity card carefully, including its title and the details visible on the card.
+P146 [List Number]: Select the star/save control to mark an opportunity for later reference, if the control is active.
+P147 [List Number]: Before applying, visit the official organizer's page and confirm eligibility, dates, rules, fees and submission requirements.
+P148 [Heading 2]: Practical tip
+P149 [Normal]: Keep a small application tracker with the opportunity name, deadline, eligibility, documents needed and application status. This prevents promising opportunities from being missed.
+P150 [Heading 2]: What the screenshot does not confirm
+P151 [Normal]: The amounts and descriptions in this guide are copied from what is visible in the screenshot. They should not be treated as current offers or verified deadlines. Always confirm details with the official organizer.
+P153 [Normal]: 8. Profile & Settings
+P155 [Normal]: Figure 6. 8. Profile & Settings — supplied website screenshot.
+P156 [Heading 2]: What this screen is for
+P157 [Normal]: The Profile & Settings screen is for maintaining basic personal and academic information and accessing password-related controls.
+P158 [Heading 2]: What can be seen in the picture
+P159 [List Bullet]: A Full name field.
+P160 [List Bullet]: A University field.
+P161 [List Bullet]: A Program field.
+P162 [List Bullet]: A Semester dropdown.
+P163 [List Bullet]: A Save profile button.
+P164 [List Bullet]: A password section with a note that the password must be at least 8 characters.
+P165 [List Bullet]: An Update password button.
+P166 [Heading 2]: How to use it step by step
+P167 [List Number]: Open Profile & settings from the navigation panel.
+P168 [List Number]: Enter or review the full name shown in the account profile.
+P169 [List Number]: Enter or review the university name.
+P170 [List Number]: Check that the programme or branch is correct.
+P171 [List Number]: Choose the appropriate semester from the dropdown.
+P172 [List Number]: Select Save profile to submit the profile changes, if the form is connected.
+P173 [List Number]: In the password section, follow the displayed minimum length requirement of at least 8 characters.
+P174 [List Number]: Use Update password only after entering the required password information in the actual form.
+P175 [Heading 2]: Practical tip
+P176 [Normal]: Keep academic details accurate because they may be used to personalize course lists, mentor recommendations or other student features.
+P177 [Heading 2]: What the screenshot does not confirm
+P178 [Normal]: The screenshot shows the profile fields and password controls, but it does not show the exact password-change fields or confirm that changes are saved to a secure account database. Do not enter a real password into an untrusted demonstration page.
+P180 [Heading 1]: 9. Suggested Daily Workflow
+P181 [Normal]: A student can use the sections together as a simple daily learning routine. The following sequence is a practical example based on the functions represented in the screenshots.
+P182 [List Number]: Start with Today: Review the timetable, focus blocks and Top Priorities. Decide what must be completed first.
+P183 [List Number]: Choose a subject in Courses: Check the subject progress cards and select a subject that needs attention or has an upcoming assessment.
+P184 [List Number]: Study in the Study Room: Open the relevant topic, use the focus timer and ask clear questions to understand difficult concepts.
+P185 [List Number]: Get help from a Peer Mentor: If a topic remains difficult, find a mentor using the subject filters and prepare specific doubts.
+P186 [List Number]: Explore Opportunities: Use a short period to review relevant hackathons, internships or research programmes and save suitable items.
+P187 [List Number]: Update Profile when needed: Keep academic information current so the account details remain accurate.
+P188 [List Number]: Review Today again: At the end of the day, return to the dashboard and check which planned activities are complete.
+P189 [Heading 1]: 10. Important Notes and Limitations
+P190 [List Bullet]: This guide explains the six supplied screenshots; it is not a live technical audit of the website.
+P191 [List Bullet]: The screenshots do not include separate views of the Tasks or Quizzes pages, so their detailed operation cannot be described from the available pictures.
+P192 [List Bullet]: A screenshot can show that a button or control exists, but it cannot prove that the control works.
+P193 [List Bullet]: Features such as AI chat, mentor booking, saving opportunities, automatic progress calculation, profile storage and password updates need to be tested in the running website.
+P194 [List Bullet]: Always verify internship, hackathon, scholarship and research information on the official organizer's website before applying.
+P195 [List Bullet]: Never share account passwords or sensitive personal information with an unverified website or demonstration.
+P196 [Heading 1]: Conclusion
+P197 [Normal]: The supplied StudyBuddy screens present a connected student-support interface. The Today dashboard helps with daily planning, the Study Room supports focused learning, Courses provides a subject overview, Peer Mentors offers a route to academic support, Opportunities helps students discover external activities, and Profile & Settings contains account and academic details. Used together, these sections can form a simple cycle: plan, study, seek help, explore opportunities and review progress. The actual operation of each interactive feature should be confirmed by testing the live website.
+P198 [Heading 1]: Appendix: Quick Reference
+P200 [Heading 1]: 11. Data Tables and Graphical Analysis
+P201 [Normal]: This section converts the numerical information visible in the supplied StudyBuddy screenshots into tables and simple graphs. These are descriptive visuals of the screenshot values, not measurements collected from a live database. Where the screenshot does not provide a number, no value has been invented.
+P202 [Heading 2]: 11.1 Course progress comparison
+P203 [Normal]: The Courses screen displays five subject cards with progress percentages. The chart below compares those displayed values. EVS has the highest shown progress (90%), while Applied Physics has the lowest shown progress (64%).
+P205 [Normal]: Figure 7. Course progress values transcribed from the supplied Courses screenshot.
+P206 [Normal]: Interpretation: if the student uses these values to prioritize revision, Applied Physics and CTPS may deserve additional attention. This is only a planning suggestion based on the displayed percentages; assessment dates and personal difficulty should also be considered.
+P207 [Heading 2]: 11.2 Daily focus-block completion
+P208 [Normal]: The Today dashboard shows 4 out of 6 focus blocks completed. Therefore, two blocks remain in the displayed daily plan.
+P210 [Normal]: Figure 8. Focus-block completion represented as completed and remaining blocks.
+P211 [Normal]: Note: the calculated 66.7% is the arithmetic completion share from 4/6. It is not the same as the separate 68% daily rhythm indicator visible on the dashboard.
+P212 [Heading 2]: 11.3 Peer mentor rating comparison
+P213 [Normal]: The Peer Mentors screenshot displays ratings for three example mentor cards. The graph compares only those ratings as shown.
+P215 [Normal]: Figure 9. Ratings displayed on the three peer mentor cards.
+P216 [Normal]: These names, ratings and time labels are reproduced from the supplied interface screenshot. They are not independently verified identities, ratings or live appointment availability.
+P217 [Heading 2]: 11.4 Opportunity information table
+P218 [Normal]: The screenshot does not show complete application deadlines or official links. The table therefore records only the visible description and recommends checking the organizer's official source.
+P219 [Heading 2]: 11.5 Website module and interaction inventory
+P220 [Normal]: The last table is an interface inventory based on the screenshots and does not certify that each control is connected to a working backend.
+P222 [Heading 1]: 12. Website Source Code – Reconstructed Prototype
+P223 [Normal]: Important source note: the uploaded ZIP contains six PNG screenshots and does not contain the original HTML, CSS, JavaScript, backend, database or project repository. Therefore, the code below is the complete reconstructed front-end prototype prepared to represent the visible StudyBuddy screens. It is not claimed to be the original source code used to create the website. The prototype demonstrates the interface and basic client-side interactions; backend services such as real AI chat, authentication, persistent storage, mentor booking and live opportunity feeds are not included.
+P224 [Normal]: The prototype is also supplied as a separate .html file. It can be opened in a modern browser. For development, save it as StudyBuddy_reconstructed_website.html and open it directly, or place it in a web project folder.
+P225 [Heading 2]: 12.1 Technologies used
+P226 [Heading 2]: 12.2 Complete HTML, CSS and JavaScript code
+P227 [Normal]: The complete source listing follows. It is included in the document for reference; the separate HTML file is easier to open and test in a browser.
+P228 [Normal]: <!DOCTYPE html>
+P229 [Normal]: <html lang="en">
+P230 [Normal]: <head>
+P231 [Normal]: <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+P232 [Normal]: <title>StudyBuddy — Student Workspace</title>
+P233 [Normal]: <style>
+P234 [Normal]: :root{--bg:#0b1020;--panel:#171d36;--panel2:#202747;--text:#f4f5ff;--muted:#a9b1d1;--purple:#8b5cf6;--cyan:#4dd4d7;--line:#30395e}
+P235 [Normal]: *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0,#20244a 0,#0b1020 48%);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+P236 [Normal]: .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}.side{background:#10162b;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh}
+P237 [Normal]: .brand{font-size:20px;font-weight:800;margin:0 0 30px}.brand span{color:var(--purple)}.navlabel{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin:20px 10px 8px}
+P238 [Normal]: nav button{width:100%;border:0;text-align:left;padding:11px 12px;margin:3px 0;border-radius:10px;color:#cbd2ef;background:transparent;cursor:pointer}
+P239 [Normal]: nav button:hover,nav button.active{background:#29234c;color:white}main{padding:28px 4vw 60px;max-width:1500px;width:100%;margin:auto}
+P240 [Normal]: .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;color:var(--muted)}
+P241 [Normal]: h1{font-size:clamp(25px,3vw,38px);line-height:1.15;margin:4px 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;color:#b7a1ff;letter-spacing:1.6px;font-weight:700}
+P242 [Normal]: .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,#1b2240,#151b32);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 12px 30px #0002}.wide{grid-column:span 2}.full{grid-column:1/-1}
+P243 [Normal]: .stat{font-size:28px;font-weight:800;margin:5px 0}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#30245a;color:#d9ccff;font-size:11px}
+P244 [Normal]: button.primary,.action{background:var(--purple);border:0;border-radius:9px;padding:10px 15px;color:white;font-weight:700;cursor:pointer}.action:hover,button.primary:hover{filter:brightness(1.12)}
+P245 [Normal]: .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.progress{height:8px;background:#303958;border-radius:10px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));width:68%}
+P246 [Normal]: .item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{font-size:11px;color:var(--cyan)}
+P247 [Normal]: input,select{background:#0e152b;color:white;border:1px solid #394365;padding:11px;border-radius:8px;width:100%;margin:6px 0 12px}
+P248 [Normal]: .timer{font-size:56px;font-weight:800;letter-spacing:2px;text-align:center;margin:12px}.center{text-align:center}.mentor,.opportunity{display:flex;justify-content:space-between;align-items:center;gap:12px}
+P249 [Normal]: .avatar{width:40px;height:40px;border-radius:50%;background:#453477;display:grid;place-items:center;font-weight:800}
+P250 [Normal]: .page{display:none}.page.active{display:block}.small{font-size:12px}.toast{position:fixed;right:20px;bottom:20px;background:#2b2450;border:1px solid #8b5cf6;padding:12px 18px;border-radius:10px;display:none}
+P251 [Normal]: @media(max-width:850px){.app{grid-template-columns:1fr}.side{height:auto;position:relative;padding:12px}.brand{margin:0 0 8px}nav{display:flex;overflow:auto}nav button{min-width:max-content;width:auto}.navlabel{display:none}main{padding:22px 16px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+P252 [Normal]: </style></head><body>
+P253 [Normal]: <div class="app"><aside class="side"><div class="brand">▣ Study<span>Buddy</span></div><div class="navlabel">YOUR WORKSPACE</div>
+P254 [Normal]: <nav id="nav">
+P255 [Normal]: <button class="active" data-page="today">◷ Today</button><button data-page="tasks">✓ Tasks</button><button data-page="room">◉ Study room</button><button data-page="quizzes">◇ Quizzes</button><button data-page="courses">▤ Courses</button><button data-page="mentors">♧ Peer mentors</button><button data-page="opportunities">✦ Opportunities</button><button data-page="profile">⚙ Profile & settings</button></nav>
+P256 [Normal]: </aside><main><div class="top"><span>Your StudyBuddy workspace</span><span class="pill">● Local demo</span></div>
+P257 [Normal]: <section id="today" class="page active"><div class="eyebrow">YOUR SMART TIMETABLE</div><h1>Here's a balanced plan for today.</h1><p class="muted">A single workspace for planning, learning and connecting.</p>
+P258 [Normal]: <div class="grid"><div class="card wide"><h2>Today's schedule</h2><div class="item"><span class="tag">09:00 — 10:00</span><br><b>Engineering Mathematics</b><div class="muted small">Revision • Eigenvalues and eigenvectors</div></div><div class="item"><span class="tag">10:30 — 11:30</span><br><b>Applied Physics</b><div class="muted small">Problem-solving session</div></div><div class="item"><span class="tag">14:00 — 15:00</span><br><b>Design Thinking Technology</b><div class="muted small">Project development</div></div></div>
+P259 [Normal]: <div class="card"><h2>Today's rhythm</h2><div class="stat">4 / 6</div><p class="muted">Focus blocks completed (sample data)</p><div class="progress"><i style="width:67%"></i></div><span class="small muted">67% daily progress — illustrative</span></div>
+P260 [Normal]: <div class="card"><h2>Top priorities</h2><div class="item">Finish mathematics worksheet</div><div class="item">Review course notes</div><div class="item">Prepare project update</div></div></div></section>
+P261 [Normal]: <section id="tasks" class="page"><div class="eyebrow">PLAN YOUR WORK</div><h1>Tasks</h1><p class="muted">Add tasks and mark them complete.</p><div class="card"><form id="taskForm"><input id="taskInput" placeholder="Enter a task" required><button class="primary">Add task</button></form><div id="taskList"><div class="item"><label><input type="checkbox"> Complete mathematics worksheet</label></div><div class="item"><label><input type="checkbox"> Read course material</label></div></div></div></section>
+P262 [Normal]: <section id="room" class="page"><div class="eyebrow">FOCUS ROOM</div><h1>One session at a time. You've got this.</h1><div class="card center"><span class="pill">FOCUS MODE</span><div class="timer" id="timer">50:00</div><p class="muted">A focused study session. Keep distractions away.</p><button class="primary" id="startTimer">Start focus timer</button> <button class="action" id="resetTimer">Reset</button></div></section>
+P263 [Normal]: <section id="quizzes" class="page"><div class="eyebrow">CHECK YOUR UNDERSTANDING</div><h1>Quizzes</h1><div class="grid"><div class="card"><h2>Mathematics</h2><p class="muted">Matrices and linear algebra</p><button class="primary quizBtn">Start quiz</button></div><div class="card"><h2>Applied Physics</h2><p class="muted">Core concepts review</p><button class="primary quizBtn">Start quiz</button></div><div class="card"><h2>Programming</h2><p class="muted">Fundamentals practice</p><button class="primary quizBtn">Start quiz</button></div></div></section>
+P264 [Normal]: <section id="courses" class="page"><div class="eyebrow">YOUR COURSES & RESOURCES</div><h1>Everything you need for this semester, in one place.</h1><div class="grid">
+P265 [Normal]: <div class="card"><h2>Engineering Mathematics</h2><p class="muted">4 credits • 2 resources</p><div class="progress"><i style="width:72%"></i></div><span class="small">72% sample progress</span></div>
+P266 [Normal]: <div class="card"><h2>Applied Physics</h2><p class="muted">4 credits • 3 resources</p><div class="progress"><i style="width:64%"></i></div><span class="small">64% sample progress</span></div>
+P267 [Normal]: <div class="card"><h2>BEEE</h2><p class="muted">3 credits • 2 resources</p><div class="progress"><i style="width:80%"></i></div><span class="small">80% sample progress</span></div></div></section>
+P268 [Normal]: <section id="mentors" class="page"><div class="eyebrow">LEARN TOGETHER</div><h1>Find a senior who can help you move forward.</h1><div class="grid">
+P269 [Normal]: <div class="card mentor"><div class="row"><div class="avatar">SC</div><div><b>Sarah Chen</b><div class="muted small">Year 3 • ECE</div></div></div><button class="primary request">Request</button></div>
+P270 [Normal]: <div class="card mentor"><div class="row"><div class="avatar">AK</div><div><b>Arjun Kumar</b><div class="muted small">Year 4 • CSE</div></div></div><button class="primary request">Request</button></div>
+P271 [Normal]: <div class="card mentor"><div class="row"><div class="avatar">PM</div><div><b>Priya Menon</b><div class="muted small">Year 3 • ECE</div></div></div><button class="primary request">Request</button></div></div></section>
+P272 [Normal]: <section id="opportunities" class="page"><div class="eyebrow">GROW YOUR EXPERIENCE</div><h1>Hackathons, internships, and experiences worth exploring.</h1><div class="card"><div class="item opportunity"><div><b>Smart India Hackathon</b><div class="muted small">Innovation challenge • India</div></div><button class="primary explore">Explore</button></div><div class="item opportunity"><div><b>Flipkart GRID</b><div class="muted small">Technology challenge</div></div><button class="primary explore">Explore</button></div><div class="item opportunity"><div><b>Summer Research Internship</b><div class="muted small">Research opportunity</div></div><button class="primary explore">Explore</button></div></div></section>
+P273 [Normal]: <section id="profile" class="page"><div class="eyebrow">YOUR PROFILE & SETTINGS</div><h1>Make StudyBuddy work the way you do.</h1><div class="card"><form id="profileForm"><label>Full name<input value="Student" id="studentName"></label><label>University<input placeholder="Your university"></label><label>Programme<input placeholder="Your programme"></label><label>Semester<select><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><button class="primary">Save profile</button></form></div></section>
+P274 [Normal]: </main></div><div class="toast" id="toast"></div>
+P275 [Normal]: <script>
+P276 [Normal]: const navButtons=document.querySelectorAll('#nav button'), pages=document.querySelectorAll('.page'),toast=document.getElementById('toast');
+P277 [Normal]: function notify(msg){toast.textContent=msg;toast.style.display='block';setTimeout(()=>toast.style.display='none',2200)}
+P278 [Normal]: navButtons.forEach(b=>b.addEventListener('click',()=>{navButtons.forEach(x=>x.classList.remove('active'));b.classList.add('active');pages.forEach(p=>p.classList.toggle('active',p.id===b.dataset.page))}));
+P279 [Normal]: document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('taskInput');const d=document.createElement('div');d.className='item';const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,document.createTextNode(' '+v.value));d.append(l);document.getElementById('taskList').append(d);v.value='';notify('Task added')});
+P280 [Normal]: let remaining=3000,interval=null;function render(){document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}
+P281 [Normal]: document.getElementById('startTimer').onclick=()=>{if(interval)return;notify('Focus session started');interval=setInterval(()=>{if(remaining>0){remaining--;render()}else{clearInterval(interval);interval=null;notify('Focus session complete')}},1000)};
+P282 [Normal]: document.getElementById('resetTimer').onclick=()=>{clearInterval(interval);interval=null;remaining=3000;render();notify('Timer reset')};
+P283 [Normal]: document.querySelectorAll('.quizBtn').forEach(b=>b.onclick=()=>notify('Quiz demo selected'));
+P284 [Normal]: document.querySelectorAll('.request').forEach(b=>b.onclick=()=>notify('Mentor request recorded in this demo'));
+P285 [Normal]: document.querySelectorAll('.explore').forEach(b=>b.onclick=()=>notify('Opportunity selected'));
+P286 [Normal]: document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();notify('Profile saved in this demo')};
+P287 [Normal]: </script></body></html>
+P289 [Heading 1]: 13. Testing Checklist for the Prototype
+P290 [Normal]: Testing should be performed on the actual target browser and device. A successful visual load does not prove that authentication, data storage, network requests or external services work.
+
+--- TABLES ---
+TABLE 1: 6 rows x 2 cols
+NAME  | ROLL NUMBER 
+ADITI KRISHNA MALLADI | 26WU0101004
+MARTALA VARSHINI | 26WU0101059
+YASH KUMAR | 26WU0105021
+SAMEER  | 26WU010
+CHEREDDY YASHVITHA | 26WU0105006
+TABLE 2: 7 rows x 3 cols
+Screen | Main purpose | Best time to use
+Today | Daily timetable and priorities | Start and end of day
+Study Room | Focused study and topic help | During study sessions
+Courses | Subject progress overview | When planning study time
+Peer Mentors | Find academic guidance | When stuck on a topic
+Opportunities | Find events and internships | Weekly opportunity review
+Profile & Settings | Maintain academic/account details | When details change
+TABLE 3: 6 rows x 3 cols
+Course | Displayed progress | Observation
+Engineering Mathematics | 72% | Moderate-to-high displayed progress
+Applied Physics | 64% | Lowest displayed progress among the five
+BEEE | 78% | Higher than Mathematics and Physics
+CTPS | 68% | Below the Mathematics and BEEE values
+EVS | 90% | Highest displayed progress
+TABLE 4: 6 rows x 3 cols
+Measure | Value | Meaning
+Total focus blocks | 6 | Number of blocks represented in the dashboard
+Completed blocks | 4 | Blocks marked complete
+Remaining blocks | 2 | Blocks not yet completed
+Completion share | 66.7% (4 ÷ 6) | Calculated from the displayed 4/6 count
+Daily rhythm indicator | 68% | Separate percentage displayed in the screenshot
+TABLE 5: 4 rows x 4 cols
+Mentor | Year / Programme | Displayed rating | Displayed availability
+Sarah Chen | Year 3 ECE | 4.9 | Today, 5:30 PM
+Arjun Kumar | Year 4 CSE | 4.8 | Tomorrow, 3:00 PM
+Priya Menon | Year 3 ECE | 5.0 | Friday, 4:00 PM
+TABLE 6: 5 rows x 3 cols
+Opportunity shown | Information visible in screenshot | Suggested user action
+Smart India Hackathon | Featured; ₹1,00,000 prize pool shown | Check official eligibility, theme and dates
+Flipkart GRID | Described as an internship opportunity | Review the official programme page and requirements
+ETHIndia Student Track | Builder grants mentioned | Confirm track details and application process
+Summer Research Internship | ₹25,000/month shown | Verify stipend, duration and eligibility
+TABLE 7: 9 rows x 3 cols
+Module | Visible controls / content | Intended user task
+Today | Calendar/date, timetable, focus-block count, daily rhythm, priorities | Plan and review the day
+Tasks | Navigation item visible; separate page not supplied | Open task-management area
+Study Room | 50-minute timer, New chat, subject/topic context, study partner prompt | Study a topic with focused time
+Quizzes | Navigation item visible; separate page not supplied | Open quiz/practice area
+Courses | Five course cards, progress bars, Open study room actions | Review subjects and choose what to study
+Peer Mentors | Search, category filters, mentor cards, Request 30 minutes | Find academic support
+Opportunities | Search, category/location filters, opportunity cards, save stars | Discover and save opportunities
+Profile & Settings | Name, university, programme, semester, save profile, password section | Maintain account details
+TABLE 8: 5 rows x 2 cols
+Technology | Role in this prototype
+HTML5 | Defines the page structure and sections
+CSS3 | Controls layout, colors, cards, spacing and responsive presentation
+JavaScript | Handles section navigation, task addition, timer and demonstration feedback
+Browser | Runs the self-contained prototype without a build step
+TABLE 9: 10 rows x 3 cols
+Test | Expected behaviour | Status to verify
+Open HTML file | Website loads in a desktop browser | Not independently browser-tested here
+Navigation buttons | Switch between available sections | Test manually
+Add task | New task appears in the task list | Test manually
+Study timer | Timer starts, pauses or resets as implemented | Test manually
+New chat | Starts or clears a demo study conversation | Test manually
+Mentor request | Shows demo feedback; no real booking unless backend is added | Demo only / verify
+Save opportunity | Toggles saved state if implemented | Test manually
+Profile save | Shows demo feedback; persistent storage requires backend | Demo only / verify
+Responsive layout | Content adapts to smaller screens | Test on phone/tablet
+
+--- HEADERS / FOOTERS ---

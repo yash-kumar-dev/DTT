@@ -1,9 +1,82 @@
-node_modules
-.next
-.env*.local
-.vercel
-*.tsbuildinfo
-supabase/.temp/
+# ==========================================
+# StudyBuddy - Git ignore rules
+# Next.js + TypeScript + Firebase + Supabase
+# ==========================================
 
-.vercel
-.env*.local
+# Dependencies
+node_modules/
+
+# Next.js build output and caches
+.next/
+out/
+.vercel/
+.turbo/
+
+# Other build and test output
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local credentials, service-account keys and certificates
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Codex state and machine-specific configuration
+.codex/
+
+# Supabase local state and secrets
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*
+
+# TypeScript incremental build files
+*.tsbuildinfo
+
+# Logs and debug output
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Tool caches
+.cache/
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.playwright/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archives, backups and generated handoff bundles
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.old
+*.tmp
+
+# Local Firebase emulator state
+.firebase/

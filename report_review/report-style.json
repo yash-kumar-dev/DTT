@@ -1,0 +1,170 @@
+{
+  "input": "C:\\Users\\yash8\\Downloads\\report dt.docx",
+  "fonts_by_char_count": {
+    "Consolas": 11545
+  },
+  "direct_run_formatting_runs": 110,
+  "direct_paragraph_formatting_paragraphs": 60,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 1,
+      "text": "\n\nSTUDYBUDDY",
+      "style": "Normal"
+    },
+    {
+      "para_index": 126,
+      "text": "7. Opportunities",
+      "style": "Normal"
+    },
+    {
+      "para_index": 153,
+      "text": "8. Profile & Settings",
+      "style": "Normal"
+    },
+    {
+      "para_index": 291,
+      "text": "NAME ",
+      "style": "Normal"
+    },
+    {
+      "para_index": 292,
+      "text": "ROLL NUMBER ",
+      "style": "Normal"
+    },
+    {
+      "para_index": 324,
+      "text": "Course",
+      "style": "Normal"
+    },
+    {
+      "para_index": 325,
+      "text": "Displayed progress",
+      "style": "Normal"
+    },
+    {
+      "para_index": 326,
+      "text": "Observation",
+      "style": "Normal"
+    },
+    {
+      "para_index": 342,
+      "text": "Measure",
+      "style": "Normal"
+    },
+    {
+      "para_index": 343,
+      "text": "Value",
+      "style": "Normal"
+    },
+    {
+      "para_index": 344,
+      "text": "Meaning",
+      "style": "Normal"
+    },
+    {
+      "para_index": 360,
+      "text": "Mentor",
+      "style": "Normal"
+    },
+    {
+      "para_index": 361,
+      "text": "Year / Programme",
+      "style": "Normal"
+    },
+    {
+      "para_index": 362,
+      "text": "Displayed rating",
+      "style": "Normal"
+    },
+    {
+      "para_index": 363,
+      "text": "Displayed availability",
+      "style": "Normal"
+    },
+    {
+      "para_index": 376,
+      "text": "Opportunity shown",
+      "style": "Normal"
+    },
+    {
+      "para_index": 377,
+      "text": "Information visible in screenshot",
+      "style": "Normal"
+    },
+    {
+      "para_index": 378,
+      "text": "Suggested user action",
+      "style": "Normal"
+    },
+    {
+      "para_index": 391,
+      "text": "Module",
+      "style": "Normal"
+    },
+    {
+      "para_index": 392,
+      "text": "Visible controls / content",
+      "style": "Normal"
+    }
+  ],
+  "examples": {
+    "direct_run_formatting": [
+      {
+        "para_index": 1,
+        "run_text": "STUDYBUDDY",
+        "style": "Normal"
+      },
+      {
+        "para_index": 2,
+        "run_text": "DESIGN THINKING REPORT",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": "Branch ",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": ":",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": " Ece tigers",
+        "style": "Normal"
+      }
+    ],
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 228,
+        "text": "<!DOCTYPE html>",
+        "style": "Normal"
+      },
+      {
+        "para_index": 229,
+        "text": "<html lang=\"en\">",
+        "style": "Normal"
+      },
+      {
+        "para_index": 230,
+        "text": "<head>",
+        "style": "Normal"
+      },
+      {
+        "para_index": 231,
+        "text": "<meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+        "style": "Normal"
+      },
+      {
+        "para_index": 232,
+        "text": "<title>StudyBuddy \u2014 Student Workspace</title>",
+        "style": "Normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}
